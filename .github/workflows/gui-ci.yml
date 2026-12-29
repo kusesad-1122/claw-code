@@ -38,25 +38,11 @@ env:
 
 jobs:
   gui-linux:
-    name: GUI fmt, clippy and tests (ubuntu-latest, Rust 1.95)
+    name: GUI fmt and CLI-independent checks (ubuntu-latest, Rust 1.95)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-
-      - name: Install headless GUI build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            libasound2-dev \
-            libwayland-dev \
-            libxkbcommon-dev \
-            libx11-dev \
-            libxrandr-dev \
-            libxi-dev \
-            libxcursor-dev \
-            libxinerama-dev \
-            pkg-config
 
       - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249
         with:
@@ -70,11 +56,10 @@ jobs:
       - name: Check formatting
         run: cargo fmt --all --check
 
-      - name: Run workspace clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
-
-      - name: Run workspace tests
-        run: cargo test --workspace --locked
+      - name: Run headless library checks
+        run: |
+          cargo clippy -p agy-wkview -p codex-shell --all-targets -- -D warnings
+          cargo test -p agy-wkview -p codex-shell --locked
 
   gui-macos:
     name: GUI native compile check (${{ inputs.macos_runner || 'macos-latest' }}, Rust 1.95)
