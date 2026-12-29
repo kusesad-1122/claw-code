@@ -274,13 +274,21 @@ impl CodexSettingsTab {
             Self::SafetyHealth => "safety health 敏感 安全 健康",
             Self::UsageBilling => "usage billing quota token 使用 计费 限额",
             Self::General => "general permissions language 常规 权限 语言 启动 归档 编辑器",
-            Self::Appearance => "appearance theme color font dark light 外观 主题 颜色 字体 深色 浅色",
-            Self::Accessibility => "accessibility a11y contrast motion focus 无障碍 对比度 动效 焦点",
+            Self::Appearance => {
+                "appearance theme color font dark light 外观 主题 颜色 字体 深色 浅色"
+            }
+            Self::Accessibility => {
+                "accessibility a11y contrast motion focus 无障碍 对比度 动效 焦点"
+            }
             Self::Notifications => "notifications sound push 通知 提示音 推送",
             Self::Voice => "voice mic dictation 语音 麦克风 听写 词典",
             Self::Config => "config toml json sandbox approval 配置 沙盒 审批 工具 模型",
-            Self::Permissions => "permissions profile files network credentials roots 权限 配置 网络 文件 凭据",
-            Self::Personalization => "personalization memory agents.md claw.md 个性化 记忆 语气 自定义指令",
+            Self::Permissions => {
+                "permissions profile files network credentials roots 权限 配置 网络 文件 凭据"
+            }
+            Self::Personalization => {
+                "personalization memory agents.md claw.md 个性化 记忆 语气 自定义指令"
+            }
             Self::MiniCompanion => "mini companion pet 迷你 智能伙伴",
             Self::Shortcuts => "shortcuts keybindings hotkey 键盘 快捷键",
             Self::Features => "features flags experimental apps hooks guardian 实验 功能 开关",
@@ -297,7 +305,9 @@ impl CodexSettingsTab {
             Self::Browser => "browser cdp url download 浏览器 下载 权限",
             Self::CloudComputer => "cloud computer cookie 云电脑",
             Self::Hooks => "hooks lifecycle settings.json 钩子",
-            Self::ModelProviders => "model providers gateway openai anthropic ollama 模型 提供商 网关",
+            Self::ModelProviders => {
+                "model providers gateway openai anthropic ollama 模型 提供商 网关"
+            }
             Self::Connections => "connections ssh remote 连接 远程 设备",
             Self::CodeReview => "code review github pr 代码 审查",
             Self::Git => "git branch pr commit merge 分支 推送 合并",
@@ -771,156 +781,871 @@ pub struct ShortcutDef {
 /// Complete 143 shortcut entries extracted from Codex Settings.
 pub const SHORTCUT_DEFAULTS: &[ShortcutDef] = &[
     // 聊天 (32)
-    ShortcutDef { category: "聊天", title: "新聊天", desc: "开始新聊天", keys: &["⌘N", "⇧⌘O"] },
-    ShortcutDef { category: "聊天", title: "新建临时聊天", desc: "开始聊天，此聊天不会显示在历史记录中", keys: &["⇧⌘N"] },
-    ShortcutDef { category: "聊天", title: "新建独立聊天", desc: "在项目外开始新聊天", keys: &["⌥⌘O"] },
-    ShortcutDef { category: "聊天", title: "打开侧边聊天", desc: "在侧边聊天中打开当前聊天", keys: &["⌥⌘S"] },
-    ShortcutDef { category: "聊天", title: "创建聊天分支", desc: "基于当前聊天创建分支", keys: &[] },
-    ShortcutDef { category: "聊天", title: "在后台发送消息", desc: "无需打开聊天即可发送当前编辑器中的消息", keys: &["⌘⏎"] },
-    ShortcutDef { category: "聊天", title: "发送消息（自定义）", desc: "发送当前编辑器中的消息", keys: &[] },
-    ShortcutDef { category: "聊天", title: "将提示词加入队列", desc: "将当前编辑器的提示词作为排队消息提交", keys: &[] },
-    ShortcutDef { category: "聊天", title: "引导提示词", desc: "将当前编辑器的提示词作为引导消息提交", keys: &[] },
-    ShortcutDef { category: "聊天", title: "附加文件和文件夹", desc: "将文件和文件夹附加到当前编辑器", keys: &["⌘U"] },
-    ShortcutDef { category: "聊天", title: "添加照片", desc: "将照片添加到当前编辑器", keys: &[] },
-    ShortcutDef { category: "聊天", title: "清除提示词", desc: "清除当前编辑器中的提示词", keys: &[] },
-    ShortcutDef { category: "聊天", title: "复制为 Markdown", desc: "将当前聊天复制为 Markdown", keys: &[] },
-    ShortcutDef { category: "聊天", title: "复制最后一个代码块", desc: "复制当前聊天中助手提供的最后一个代码块", keys: &["⇧⌘;"] },
-    ShortcutDef { category: "聊天", title: "复制深层链接", desc: "复制当前聊天的深度链接", keys: &["⌥⌘L"] },
-    ShortcutDef { category: "聊天", title: "重命名聊天", desc: "重命名当前聊天", keys: &["⌥⌘R"] },
-    ShortcutDef { category: "聊天", title: "切换置顶状态", desc: "置顶或取消置顶当前聊天", keys: &["⌥⌘P"] },
-    ShortcutDef { category: "聊天", title: "标记为未读", desc: "将当前聊天标记为未读", keys: &["⇧⌘U"] },
-    ShortcutDef { category: "聊天", title: "全部标为已读", desc: "将所有聊天和定时任务更新标记为已读", keys: &["⇧Esc"] },
-    ShortcutDef { category: "聊天", title: "归档聊天", desc: "归档当前聊天", keys: &["⇧⌘A"] },
-    ShortcutDef { category: "聊天", title: "删除聊天", desc: "确认是否要删除当前聊天", keys: &[] },
-    ShortcutDef { category: "聊天", title: "选择推理强度", desc: "打开编辑器中的模型推理强度设置", keys: &["⌃⇧M"] },
-    ShortcutDef { category: "聊天", title: "循环切换推理强度", desc: "循环切换编辑器推理强度选项", keys: &[] },
-    ShortcutDef { category: "聊天", title: "提高推理强度", desc: "提高当前编辑器推理强度", keys: &[] },
-    ShortcutDef { category: "聊天", title: "降低推理强度", desc: "降低当前编辑器推理强度", keys: &[] },
-    ShortcutDef { category: "聊天", title: "打开最近使用的模型", desc: "打开最近使用的模型、推理强度和速度配置组合", keys: &["⌃⌘M"] },
-    ShortcutDef { category: "聊天", title: "循环切换速度", desc: "循环切换可用速度：标准、快速和超快", keys: &[] },
-    ShortcutDef { category: "聊天", title: "切换计划模式", desc: "在当前编辑器中开启或关闭计划模式", keys: &[] },
-    ShortcutDef { category: "聊天", title: "打开项目选择器", desc: "打开编辑器项目选择器", keys: &["⌥⇧⌘O"] },
-    ShortcutDef { category: "聊天", title: "打开环境选择器", desc: "打开编辑框中的环境选择器", keys: &["⌥⇧⌘E"] },
-    ShortcutDef { category: "聊天", title: "批准请求", desc: "批准当前请求", keys: &["⏎"] },
-    ShortcutDef { category: "聊天", title: "拒绝请求", desc: "拒绝当前请求", keys: &["Esc"] },
+    ShortcutDef {
+        category: "聊天",
+        title: "新聊天",
+        desc: "开始新聊天",
+        keys: &["⌘N", "⇧⌘O"],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "新建临时聊天",
+        desc: "开始聊天，此聊天不会显示在历史记录中",
+        keys: &["⇧⌘N"],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "新建独立聊天",
+        desc: "在项目外开始新聊天",
+        keys: &["⌥⌘O"],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "打开侧边聊天",
+        desc: "在侧边聊天中打开当前聊天",
+        keys: &["⌥⌘S"],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "创建聊天分支",
+        desc: "基于当前聊天创建分支",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "在后台发送消息",
+        desc: "无需打开聊天即可发送当前编辑器中的消息",
+        keys: &["⌘⏎"],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "发送消息（自定义）",
+        desc: "发送当前编辑器中的消息",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "将提示词加入队列",
+        desc: "将当前编辑器的提示词作为排队消息提交",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "引导提示词",
+        desc: "将当前编辑器的提示词作为引导消息提交",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "附加文件和文件夹",
+        desc: "将文件和文件夹附加到当前编辑器",
+        keys: &["⌘U"],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "添加照片",
+        desc: "将照片添加到当前编辑器",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "清除提示词",
+        desc: "清除当前编辑器中的提示词",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "复制为 Markdown",
+        desc: "将当前聊天复制为 Markdown",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "复制最后一个代码块",
+        desc: "复制当前聊天中助手提供的最后一个代码块",
+        keys: &["⇧⌘;"],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "复制深层链接",
+        desc: "复制当前聊天的深度链接",
+        keys: &["⌥⌘L"],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "重命名聊天",
+        desc: "重命名当前聊天",
+        keys: &["⌥⌘R"],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "切换置顶状态",
+        desc: "置顶或取消置顶当前聊天",
+        keys: &["⌥⌘P"],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "标记为未读",
+        desc: "将当前聊天标记为未读",
+        keys: &["⇧⌘U"],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "全部标为已读",
+        desc: "将所有聊天和定时任务更新标记为已读",
+        keys: &["⇧Esc"],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "归档聊天",
+        desc: "归档当前聊天",
+        keys: &["⇧⌘A"],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "删除聊天",
+        desc: "确认是否要删除当前聊天",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "选择推理强度",
+        desc: "打开编辑器中的模型推理强度设置",
+        keys: &["⌃⇧M"],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "循环切换推理强度",
+        desc: "循环切换编辑器推理强度选项",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "提高推理强度",
+        desc: "提高当前编辑器推理强度",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "降低推理强度",
+        desc: "降低当前编辑器推理强度",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "打开最近使用的模型",
+        desc: "打开最近使用的模型、推理强度和速度配置组合",
+        keys: &["⌃⌘M"],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "循环切换速度",
+        desc: "循环切换可用速度：标准、快速和超快",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "切换计划模式",
+        desc: "在当前编辑器中开启或关闭计划模式",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "打开项目选择器",
+        desc: "打开编辑器项目选择器",
+        keys: &["⌥⇧⌘O"],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "打开环境选择器",
+        desc: "打开编辑框中的环境选择器",
+        keys: &["⌥⇧⌘E"],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "批准请求",
+        desc: "批准当前请求",
+        keys: &["⏎"],
+    },
+    ShortcutDef {
+        category: "聊天",
+        title: "拒绝请求",
+        desc: "拒绝当前请求",
+        keys: &["Esc"],
+    },
     // 语音 (3)
-    ShortcutDef { category: "语音", title: "全局按住听写", desc: "按住即可听写，松开结束。连按两次即可免提听写，再按一次结束。", keys: &[] },
-    ShortcutDef { category: "语音", title: "全局点按听写", desc: "按一次开始，再按一次结束", keys: &[] },
-    ShortcutDef { category: "语音", title: "切换聊天输入框内的语音输入状态", desc: "在聊天输入框中开始或停止语音输入", keys: &["⇧⌘D"] },
+    ShortcutDef {
+        category: "语音",
+        title: "全局按住听写",
+        desc: "按住即可听写，松开结束。连按两次即可免提听写，再按一次结束。",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "语音",
+        title: "全局点按听写",
+        desc: "按一次开始，再按一次结束",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "语音",
+        title: "切换聊天输入框内的语音输入状态",
+        desc: "在聊天输入框中开始或停止语音输入",
+        keys: &["⇧⌘D"],
+    },
     // 助手 (2)
-    ShortcutDef { category: "助手", title: "打开你的快捷助手", desc: "打开你与快捷助手的对话", keys: &["⌘."] },
-    ShortcutDef { category: "助手", title: "重置快捷助手", desc: "确认重置你的快捷助手会话", keys: &[] },
+    ShortcutDef {
+        category: "助手",
+        title: "打开你的快捷助手",
+        desc: "打开你与快捷助手的对话",
+        keys: &["⌘."],
+    },
+    ShortcutDef {
+        category: "助手",
+        title: "重置快捷助手",
+        desc: "确认重置你的快捷助手会话",
+        keys: &[],
+    },
     // 导航 (31)
-    ShortcutDef { category: "导航", title: "显示/隐藏侧边栏", desc: "显示或隐藏侧边栏", keys: &["⇧⌘S", "⌘B"] },
-    ShortcutDef { category: "导航", title: "打开命令菜单", desc: "打开命令菜单", keys: &["⌘K", "⇧⌘P"] },
-    ShortcutDef { category: "导航", title: "返回", desc: "在导航历史记录中返回", keys: &["⌘[", "Mouse Back"] },
-    ShortcutDef { category: "导航", title: "前进", desc: "在导航历史记录中前进", keys: &["⌘]", "Mouse Forward"] },
-    ShortcutDef { category: "导航", title: "新建标签页", desc: "打开新标签页", keys: &["⌘T"] },
-    ShortcutDef { category: "导航", title: "关闭标签页", desc: "关闭当前标签页", keys: &["⌘W"] },
-    ShortcutDef { category: "导航", title: "关闭其他标签页", desc: "关闭除当前标签页外的所有标签页", keys: &["⌥⌘W"] },
-    ShortcutDef { category: "导航", title: "下一个标签页", desc: "切换到下一个标签页", keys: &["⇧⌘]", "⌃Tab"] },
-    ShortcutDef { category: "导航", title: "上一个标签页", desc: "切换到上一个标签页", keys: &["⇧⌘[", "⌃⇧Tab"] },
-    ShortcutDef { category: "导航", title: "下一个侧边栏项目", desc: "切换到下一个侧边栏项目", keys: &["⌥⌘]", "⌥⌘→"] },
-    ShortcutDef { category: "导航", title: "上一个侧边栏项目", desc: "切换到上一个侧边栏项目", keys: &["⌥⌘[", "⌥⌘←"] },
-    ShortcutDef { category: "导航", title: "新建窗口", desc: "打开新窗口", keys: &[] },
-    ShortcutDef { category: "导航", title: "关闭", desc: "关闭活动窗口", keys: &["⌘W"] },
-    ShortcutDef { category: "导航", title: "在聊天和标签页之间切换", desc: "在完整视图下切换聊天与标签页，或在分屏视图下显示或隐藏标签页", keys: &["⌥⌘B"] },
-    ShortcutDef { category: "导航", title: "聚焦主聊天输入框", desc: "将键盘焦点移至主聊天输入框", keys: &[] },
-    ShortcutDef { category: "导航", title: "聚焦侧边聊天", desc: "将键盘焦点移至已打开的侧边聊天输入框", keys: &[] },
-    ShortcutDef { category: "导航", title: "切换聊天焦点", desc: "在主聊天和已打开的侧边聊天之间切换键盘焦点", keys: &["⌃/"] },
-    ShortcutDef { category: "导航", title: "在新窗口中打开", desc: "在新窗口中打开当前聊天", keys: &[] },
-    ShortcutDef { category: "导航", title: "重新打开已关闭的面板标签页", desc: "重新打开最近关闭的面板标签页", keys: &["⇧⌘T"] },
-    ShortcutDef { category: "导航", title: "完整视图", desc: "进入或退出完整视图", keys: &["⇧⌘F"] },
-    ShortcutDef { category: "导航", title: "循环切换工作空间布局", desc: "从完整视图切换到分屏视图、隐藏标签页，或在聊天旁显示标签页", keys: &["⇧⌘B"] },
-    ShortcutDef { category: "导航", title: "切换摘要面板固定状态", desc: "显示或隐藏已固定的摘要", keys: &[] },
-    ShortcutDef { category: "导航", title: "下一个需关注的聊天", desc: "切换到下一个等待输入或有未读活动的聊天", keys: &["⌥⌘A"] },
-    ShortcutDef { category: "导航", title: "切换活动视图", desc: "开启或关闭侧边栏活动视图", keys: &["⌥⌘U"] },
-    ShortcutDef { category: "导航", title: "下一个最近查看的聊天", desc: "切换到下一个最近已查看的聊天", keys: &[] },
-    ShortcutDef { category: "导航", title: "上一个最近查看的聊天", desc: "切换到上一个最近已查看的聊天", keys: &[] },
-    ShortcutDef { category: "导航", title: "切换聊天…", desc: "搜索并切换到聊天", keys: &[] },
-    ShortcutDef { category: "导航", title: "切换聊天（上一个）…", desc: "打开聊天选择器并反向循环切换聊天", keys: &[] },
-    ShortcutDef { category: "导航", title: "切换到聊天", desc: "切换到聊天视图", keys: &[] },
-    ShortcutDef { category: "导航", title: "切换到 Claw Code", desc: "切换到 Claw Code 视图", keys: &[] },
-    ShortcutDef { category: "导航", title: "切换到工作", desc: "切换到工作视图", keys: &[] },
+    ShortcutDef {
+        category: "导航",
+        title: "显示/隐藏侧边栏",
+        desc: "显示或隐藏侧边栏",
+        keys: &["⇧⌘S", "⌘B"],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "打开命令菜单",
+        desc: "打开命令菜单",
+        keys: &["⌘K", "⇧⌘P"],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "返回",
+        desc: "在导航历史记录中返回",
+        keys: &["⌘[", "Mouse Back"],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "前进",
+        desc: "在导航历史记录中前进",
+        keys: &["⌘]", "Mouse Forward"],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "新建标签页",
+        desc: "打开新标签页",
+        keys: &["⌘T"],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "关闭标签页",
+        desc: "关闭当前标签页",
+        keys: &["⌘W"],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "关闭其他标签页",
+        desc: "关闭除当前标签页外的所有标签页",
+        keys: &["⌥⌘W"],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "下一个标签页",
+        desc: "切换到下一个标签页",
+        keys: &["⇧⌘]", "⌃Tab"],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "上一个标签页",
+        desc: "切换到上一个标签页",
+        keys: &["⇧⌘[", "⌃⇧Tab"],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "下一个侧边栏项目",
+        desc: "切换到下一个侧边栏项目",
+        keys: &["⌥⌘]", "⌥⌘→"],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "上一个侧边栏项目",
+        desc: "切换到上一个侧边栏项目",
+        keys: &["⌥⌘[", "⌥⌘←"],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "新建窗口",
+        desc: "打开新窗口",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "关闭",
+        desc: "关闭活动窗口",
+        keys: &["⌘W"],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "在聊天和标签页之间切换",
+        desc: "在完整视图下切换聊天与标签页，或在分屏视图下显示或隐藏标签页",
+        keys: &["⌥⌘B"],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "聚焦主聊天输入框",
+        desc: "将键盘焦点移至主聊天输入框",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "聚焦侧边聊天",
+        desc: "将键盘焦点移至已打开的侧边聊天输入框",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "切换聊天焦点",
+        desc: "在主聊天和已打开的侧边聊天之间切换键盘焦点",
+        keys: &["⌃/"],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "在新窗口中打开",
+        desc: "在新窗口中打开当前聊天",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "重新打开已关闭的面板标签页",
+        desc: "重新打开最近关闭的面板标签页",
+        keys: &["⇧⌘T"],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "完整视图",
+        desc: "进入或退出完整视图",
+        keys: &["⇧⌘F"],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "循环切换工作空间布局",
+        desc: "从完整视图切换到分屏视图、隐藏标签页，或在聊天旁显示标签页",
+        keys: &["⇧⌘B"],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "切换摘要面板固定状态",
+        desc: "显示或隐藏已固定的摘要",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "下一个需关注的聊天",
+        desc: "切换到下一个等待输入或有未读活动的聊天",
+        keys: &["⌥⌘A"],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "切换活动视图",
+        desc: "开启或关闭侧边栏活动视图",
+        keys: &["⌥⌘U"],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "下一个最近查看的聊天",
+        desc: "切换到下一个最近已查看的聊天",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "上一个最近查看的聊天",
+        desc: "切换到上一个最近已查看的聊天",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "切换聊天…",
+        desc: "搜索并切换到聊天",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "切换聊天（上一个）…",
+        desc: "打开聊天选择器并反向循环切换聊天",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "切换到聊天",
+        desc: "切换到聊天视图",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "切换到 Claw Code",
+        desc: "切换到 Claw Code 视图",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "导航",
+        title: "切换到工作",
+        desc: "切换到工作视图",
+        keys: &[],
+    },
     // 浏览器 (7)
-    ShortcutDef { category: "浏览器", title: "聚焦浏览器地址栏", desc: "聚焦应用内浏览器地址栏", keys: &["⌘L"] },
-    ShortcutDef { category: "浏览器", title: "浏览器返回", desc: "在浏览器历史记录中返回上一页", keys: &["⌘←"] },
-    ShortcutDef { category: "浏览器", title: "浏览器前进", desc: "在浏览器历史记录中前进", keys: &["⌘→"] },
-    ShortcutDef { category: "浏览器", title: "重新加载浏览器页面", desc: "重新加载当前浏览器页面", keys: &["⌘R"] },
-    ShortcutDef { category: "浏览器", title: "强制重新加载浏览器页面", desc: "强制重新加载当前浏览器页面", keys: &["⇧⌘R"] },
-    ShortcutDef { category: "浏览器", title: "将页面加入书签", desc: "将当前浏览器页面保存为书签，或编辑其书签信息", keys: &["⌘D"] },
-    ShortcutDef { category: "浏览器", title: "切换标注模式", desc: "在浏览器中进入或退出标注模式", keys: &["⇧⌘."] },
+    ShortcutDef {
+        category: "浏览器",
+        title: "聚焦浏览器地址栏",
+        desc: "聚焦应用内浏览器地址栏",
+        keys: &["⌘L"],
+    },
+    ShortcutDef {
+        category: "浏览器",
+        title: "浏览器返回",
+        desc: "在浏览器历史记录中返回上一页",
+        keys: &["⌘←"],
+    },
+    ShortcutDef {
+        category: "浏览器",
+        title: "浏览器前进",
+        desc: "在浏览器历史记录中前进",
+        keys: &["⌘→"],
+    },
+    ShortcutDef {
+        category: "浏览器",
+        title: "重新加载浏览器页面",
+        desc: "重新加载当前浏览器页面",
+        keys: &["⌘R"],
+    },
+    ShortcutDef {
+        category: "浏览器",
+        title: "强制重新加载浏览器页面",
+        desc: "强制重新加载当前浏览器页面",
+        keys: &["⇧⌘R"],
+    },
+    ShortcutDef {
+        category: "浏览器",
+        title: "将页面加入书签",
+        desc: "将当前浏览器页面保存为书签，或编辑其书签信息",
+        keys: &["⌘D"],
+    },
+    ShortcutDef {
+        category: "浏览器",
+        title: "切换标注模式",
+        desc: "在浏览器中进入或退出标注模式",
+        keys: &["⇧⌘."],
+    },
     // 文档 (20)
-    ShortcutDef { category: "文档", title: "发送批注", desc: "发送当前聚焦的工件中的待处理批注", keys: &["⌘⏎"] },
-    ShortcutDef { category: "文档", title: "将焦点移至内容控件", desc: "将键盘焦点从页面编辑器移至当前内容的控件", keys: &["⇧F10"] },
-    ShortcutDef { category: "文档", title: "新建私密页面", desc: "创建新的私密页面", keys: &[] },
-    ShortcutDef { category: "文档", title: "复制文档链接", desc: "将当前文档的链接复制到剪贴板", keys: &["⌘L"] },
-    ShortcutDef { category: "文档", title: "项目符号列表", desc: "将所选页面文本设置为项目符号列表", keys: &["⌥⌘5", "⇧⌘8"] },
-    ShortcutDef { category: "文档", title: "编号列表", desc: "将所选页面文本设置为编号列表", keys: &["⌥⌘4", "⇧⌘9"] },
-    ShortcutDef { category: "文档", title: "核对清单", desc: "切换所选页面文本的核对清单格式", keys: &["⌥⌘6"] },
-    ShortcutDef { category: "文档", title: "复制演示文稿中选中的对象", desc: "复制当前幻灯片上选中的对象", keys: &["⌘D"] },
-    ShortcutDef { category: "文档", title: "工件：便签", desc: "在画布上放置便签", keys: &["N"] },
-    ShortcutDef { category: "文档", title: "工件：箭头", desc: "在画布、幻灯片或电子表格中添加箭头", keys: &["A"] },
-    ShortcutDef { category: "文档", title: "工件：矩形", desc: "在画布、幻灯片或电子表格中添加矩形", keys: &["R"] },
-    ShortcutDef { category: "文档", title: "工件：平移", desc: "平移工件视图", keys: &["H"] },
-    ShortcutDef { category: "文档", title: "工件：文本", desc: "在画布、幻灯片或电子表格中添加文本", keys: &["T"] },
-    ShortcutDef { category: "文档", title: "工件：选择", desc: "选择并移动工件元素", keys: &["V"] },
-    ShortcutDef { category: "文档", title: "工件：圆形", desc: "在画布、幻灯片或电子表格中添加圆形和椭圆形", keys: &["O"] },
-    ShortcutDef { category: "文档", title: "工件：直线", desc: "在画布、幻灯片或电子表格中添加线条", keys: &["L"] },
-    ShortcutDef { category: "文档", title: "画布：询问助手", desc: "在指针位置打开画布提示词框", keys: &["/", "⇧?"] },
-    ShortcutDef { category: "文档", title: "添加或编辑工作表中的链接", desc: "在当前选中的电子表格单元格中添加或编辑链接", keys: &[] },
-    ShortcutDef { category: "文档", title: "添加或编辑幻灯片链接", desc: "为当前选中的幻灯片内容添加或编辑链接", keys: &["⌘K"] },
-    ShortcutDef { category: "文档", title: "添加页面评论", desc: "为选中的页面内容或光标所在位置的字词添加评论", keys: &["⌥⌘M"] },
+    ShortcutDef {
+        category: "文档",
+        title: "发送批注",
+        desc: "发送当前聚焦的工件中的待处理批注",
+        keys: &["⌘⏎"],
+    },
+    ShortcutDef {
+        category: "文档",
+        title: "将焦点移至内容控件",
+        desc: "将键盘焦点从页面编辑器移至当前内容的控件",
+        keys: &["⇧F10"],
+    },
+    ShortcutDef {
+        category: "文档",
+        title: "新建私密页面",
+        desc: "创建新的私密页面",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "文档",
+        title: "复制文档链接",
+        desc: "将当前文档的链接复制到剪贴板",
+        keys: &["⌘L"],
+    },
+    ShortcutDef {
+        category: "文档",
+        title: "项目符号列表",
+        desc: "将所选页面文本设置为项目符号列表",
+        keys: &["⌥⌘5", "⇧⌘8"],
+    },
+    ShortcutDef {
+        category: "文档",
+        title: "编号列表",
+        desc: "将所选页面文本设置为编号列表",
+        keys: &["⌥⌘4", "⇧⌘9"],
+    },
+    ShortcutDef {
+        category: "文档",
+        title: "核对清单",
+        desc: "切换所选页面文本的核对清单格式",
+        keys: &["⌥⌘6"],
+    },
+    ShortcutDef {
+        category: "文档",
+        title: "复制演示文稿中选中的对象",
+        desc: "复制当前幻灯片上选中的对象",
+        keys: &["⌘D"],
+    },
+    ShortcutDef {
+        category: "文档",
+        title: "工件：便签",
+        desc: "在画布上放置便签",
+        keys: &["N"],
+    },
+    ShortcutDef {
+        category: "文档",
+        title: "工件：箭头",
+        desc: "在画布、幻灯片或电子表格中添加箭头",
+        keys: &["A"],
+    },
+    ShortcutDef {
+        category: "文档",
+        title: "工件：矩形",
+        desc: "在画布、幻灯片或电子表格中添加矩形",
+        keys: &["R"],
+    },
+    ShortcutDef {
+        category: "文档",
+        title: "工件：平移",
+        desc: "平移工件视图",
+        keys: &["H"],
+    },
+    ShortcutDef {
+        category: "文档",
+        title: "工件：文本",
+        desc: "在画布、幻灯片或电子表格中添加文本",
+        keys: &["T"],
+    },
+    ShortcutDef {
+        category: "文档",
+        title: "工件：选择",
+        desc: "选择并移动工件元素",
+        keys: &["V"],
+    },
+    ShortcutDef {
+        category: "文档",
+        title: "工件：圆形",
+        desc: "在画布、幻灯片或电子表格中添加圆形和椭圆形",
+        keys: &["O"],
+    },
+    ShortcutDef {
+        category: "文档",
+        title: "工件：直线",
+        desc: "在画布、幻灯片或电子表格中添加线条",
+        keys: &["L"],
+    },
+    ShortcutDef {
+        category: "文档",
+        title: "画布：询问助手",
+        desc: "在指针位置打开画布提示词框",
+        keys: &["/", "⇧?"],
+    },
+    ShortcutDef {
+        category: "文档",
+        title: "添加或编辑工作表中的链接",
+        desc: "在当前选中的电子表格单元格中添加或编辑链接",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "文档",
+        title: "添加或编辑幻灯片链接",
+        desc: "为当前选中的幻灯片内容添加或编辑链接",
+        keys: &["⌘K"],
+    },
+    ShortcutDef {
+        category: "文档",
+        title: "添加页面评论",
+        desc: "为选中的页面内容或光标所在位置的字词添加评论",
+        keys: &["⌥⌘M"],
+    },
     // 编程 (29)
-    ShortcutDef { category: "编程", title: "打开终端", desc: "打开终端面板", keys: &["⌃`", "⌘J"] },
-    ShortcutDef { category: "编程", title: "打开“变更”选项卡", desc: "切换到 Git 变更面板", keys: &["⌃⇧G"] },
-    ShortcutDef { category: "编程", title: "显示/隐藏“变更”面板", desc: "在当前基于 Git 的聊天中显示或隐藏“变更”面板", keys: &[] },
-    ShortcutDef { category: "编程", title: "搜索文件…", desc: "按名称快速检索项目文件", keys: &["⌘P"] },
-    ShortcutDef { category: "编程", title: "显示/隐藏导航面板", desc: "显示或隐藏页面导航或代码查看器中的文件树", keys: &["⇧⌘E"] },
-    ShortcutDef { category: "编程", title: "在文件导航中后退", desc: "返回上一个文件位置", keys: &["⌃-"] },
-    ShortcutDef { category: "编程", title: "在文件导航中前进", desc: "返回下一个文件位置", keys: &["⌃⇧-"] },
-    ShortcutDef { category: "编程", title: "转到定义", desc: "打开所选文件符号的定义", keys: &["F12"] },
-    ShortcutDef { category: "编程", title: "查找引用", desc: "查找所选文件符号的引用", keys: &["⇧F12"] },
-    ShortcutDef { category: "编程", title: "转到行", desc: "转到当前文件中的某一行", keys: &["⌘L"] },
-    ShortcutDef { category: "编程", title: "提交或推送", desc: "打开提交或推送选项", keys: &[] },
-    ShortcutDef { category: "编程", title: "创建分支", desc: "打开分支创建选项", keys: &[] },
-    ShortcutDef { category: "编程", title: "创建草稿 PR", desc: "打开草稿 Pull Request 创建选项", keys: &[] },
-    ShortcutDef { category: "编程", title: "创建 PR", desc: "打开 Pull Request 创建选项", keys: &[] },
-    ShortcutDef { category: "编程", title: "在 GitHub 上打开 PR", desc: "打开与当前聊天关联的 Pull Request", keys: &[] },
-    ShortcutDef { category: "编程", title: "合并 PR", desc: "打开 Pull Request 合并选项", keys: &[] },
-    ShortcutDef { category: "编程", title: "在主机间循环切换", desc: "在此电脑和可用的远程电脑之间循环切换新聊天所用的主机", keys: &[] },
-    ShortcutDef { category: "编程", title: "切换本地/工作树", desc: "在本地与新工作树之间切换当前编辑器", keys: &[] },
-    ShortcutDef { category: "编程", title: "复制工作目录", desc: "复制当前聊天的工作目录", keys: &["⇧⌘C", "⌥⇧⌘C"] },
-    ShortcutDef { category: "编程", title: "从 Prism 导入…", desc: "编辑并编译 Prism 项目的本地副本", keys: &[] },
-    ShortcutDef { category: "编程", title: "环境操作 1", desc: "执行此快捷槽位中的环境操作", keys: &[] },
-    ShortcutDef { category: "编程", title: "环境操作 2", desc: "执行此快捷槽位中的环境操作", keys: &[] },
-    ShortcutDef { category: "编程", title: "环境操作 3", desc: "执行此快捷槽位中的环境操作", keys: &[] },
-    ShortcutDef { category: "编程", title: "环境操作 4", desc: "执行此快捷槽位中的环境操作", keys: &[] },
-    ShortcutDef { category: "编程", title: "环境操作 5", desc: "执行此快捷槽位中的环境操作", keys: &[] },
-    ShortcutDef { category: "编程", title: "环境操作 6", desc: "执行此快捷槽位中的环境操作", keys: &[] },
-    ShortcutDef { category: "编程", title: "环境操作 7", desc: "执行此快捷槽位中的环境操作", keys: &[] },
-    ShortcutDef { category: "编程", title: "环境操作 8", desc: "执行此快捷槽位中的环境操作", keys: &[] },
-    ShortcutDef { category: "编程", title: "环境操作 9", desc: "执行此快捷槽位中的环境操作", keys: &[] },
+    ShortcutDef {
+        category: "编程",
+        title: "打开终端",
+        desc: "打开终端面板",
+        keys: &["⌃`", "⌘J"],
+    },
+    ShortcutDef {
+        category: "编程",
+        title: "打开“变更”选项卡",
+        desc: "切换到 Git 变更面板",
+        keys: &["⌃⇧G"],
+    },
+    ShortcutDef {
+        category: "编程",
+        title: "显示/隐藏“变更”面板",
+        desc: "在当前基于 Git 的聊天中显示或隐藏“变更”面板",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "编程",
+        title: "搜索文件…",
+        desc: "按名称快速检索项目文件",
+        keys: &["⌘P"],
+    },
+    ShortcutDef {
+        category: "编程",
+        title: "显示/隐藏导航面板",
+        desc: "显示或隐藏页面导航或代码查看器中的文件树",
+        keys: &["⇧⌘E"],
+    },
+    ShortcutDef {
+        category: "编程",
+        title: "在文件导航中后退",
+        desc: "返回上一个文件位置",
+        keys: &["⌃-"],
+    },
+    ShortcutDef {
+        category: "编程",
+        title: "在文件导航中前进",
+        desc: "返回下一个文件位置",
+        keys: &["⌃⇧-"],
+    },
+    ShortcutDef {
+        category: "编程",
+        title: "转到定义",
+        desc: "打开所选文件符号的定义",
+        keys: &["F12"],
+    },
+    ShortcutDef {
+        category: "编程",
+        title: "查找引用",
+        desc: "查找所选文件符号的引用",
+        keys: &["⇧F12"],
+    },
+    ShortcutDef {
+        category: "编程",
+        title: "转到行",
+        desc: "转到当前文件中的某一行",
+        keys: &["⌘L"],
+    },
+    ShortcutDef {
+        category: "编程",
+        title: "提交或推送",
+        desc: "打开提交或推送选项",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "编程",
+        title: "创建分支",
+        desc: "打开分支创建选项",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "编程",
+        title: "创建草稿 PR",
+        desc: "打开草稿 Pull Request 创建选项",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "编程",
+        title: "创建 PR",
+        desc: "打开 Pull Request 创建选项",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "编程",
+        title: "在 GitHub 上打开 PR",
+        desc: "打开与当前聊天关联的 Pull Request",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "编程",
+        title: "合并 PR",
+        desc: "打开 Pull Request 合并选项",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "编程",
+        title: "在主机间循环切换",
+        desc: "在此电脑和可用的远程电脑之间循环切换新聊天所用的主机",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "编程",
+        title: "切换本地/工作树",
+        desc: "在本地与新工作树之间切换当前编辑器",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "编程",
+        title: "复制工作目录",
+        desc: "复制当前聊天的工作目录",
+        keys: &["⇧⌘C", "⌥⇧⌘C"],
+    },
+    ShortcutDef {
+        category: "编程",
+        title: "从 Prism 导入…",
+        desc: "编辑并编译 Prism 项目的本地副本",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "编程",
+        title: "环境操作 1",
+        desc: "执行此快捷槽位中的环境操作",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "编程",
+        title: "环境操作 2",
+        desc: "执行此快捷槽位中的环境操作",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "编程",
+        title: "环境操作 3",
+        desc: "执行此快捷槽位中的环境操作",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "编程",
+        title: "环境操作 4",
+        desc: "执行此快捷槽位中的环境操作",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "编程",
+        title: "环境操作 5",
+        desc: "执行此快捷槽位中的环境操作",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "编程",
+        title: "环境操作 6",
+        desc: "执行此快捷槽位中的环境操作",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "编程",
+        title: "环境操作 7",
+        desc: "执行此快捷槽位中的环境操作",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "编程",
+        title: "环境操作 8",
+        desc: "执行此快捷槽位中的环境操作",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "编程",
+        title: "环境操作 9",
+        desc: "执行此快捷槽位中的环境操作",
+        keys: &[],
+    },
     // 其他 (19)
-    ShortcutDef { category: "其他", title: "撤销上一步操作", desc: "撤销最近的应用操作", keys: &["⌘Z"] },
-    ShortcutDef { category: "其他", title: "重做上一步操作", desc: "重做最近撤销的应用操作", keys: &["⇧⌘Z"] },
-    ShortcutDef { category: "其他", title: "新建项目", desc: "创建项目", keys: &[] },
-    ShortcutDef { category: "其他", title: "打开文件夹", desc: "将本地项目添加到应用", keys: &["⌘O"] },
-    ShortcutDef { category: "其他", title: "前往技能", desc: "浏览已安装和推荐的技能", keys: &[] },
-    ShortcutDef { category: "其他", title: "强制重新加载技能", desc: "刷新当前上下文的技能目录", keys: &[] },
-    ShortcutDef { category: "其他", title: "打开控制窗口", desc: "打开语音聊天控制窗口", keys: &[] },
-    ShortcutDef { category: "其他", title: "反馈", desc: "发送产品反馈", keys: &[] },
-    ShortcutDef { category: "其他", title: "管理定时任务", desc: "打开定时任务列表", keys: &[] },
-    ShortcutDef { category: "其他", title: "截取所选区域并添加到当前聊天", desc: "选择屏幕区域，并将截图附加到当前聊天，但不发送", keys: &["⌃⇧4"] },
-    ShortcutDef { category: "其他", title: "截取所选区域并添加到新聊天", desc: "选择屏幕区域，并将截图附加到新聊天，但不发送", keys: &["⌃⌥⇧4"] },
-    ShortcutDef { category: "其他", title: "开始跟踪记录", desc: "开始或停止跟踪记录", keys: &[] },
-    ShortcutDef { category: "其他", title: "退出登录", desc: "退出当前登录状态", keys: &[] },
-    ShortcutDef { category: "其他", title: "显示迷你界面", desc: "在任意位置显示迷你界面", keys: &[] },
-    ShortcutDef { category: "其他", title: "设置", desc: "打开设置", keys: &["⌘,"] },
-    ShortcutDef { category: "其他", title: "打开键盘快捷键设置", desc: "自定义键盘快捷键", keys: &[] },
-    ShortcutDef { category: "其他", title: "显示键盘快捷键", desc: "打开键盘快捷键速查表", keys: &["⌘/"] },
-    ShortcutDef { category: "其他", title: "从其他 AI 应用导入", desc: "导入其他应用配置和聊天", keys: &[] },
-    ShortcutDef { category: "其他", title: "MCP", desc: "配置 MCP 服务器", keys: &[] },
+    ShortcutDef {
+        category: "其他",
+        title: "撤销上一步操作",
+        desc: "撤销最近的应用操作",
+        keys: &["⌘Z"],
+    },
+    ShortcutDef {
+        category: "其他",
+        title: "重做上一步操作",
+        desc: "重做最近撤销的应用操作",
+        keys: &["⇧⌘Z"],
+    },
+    ShortcutDef {
+        category: "其他",
+        title: "新建项目",
+        desc: "创建项目",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "其他",
+        title: "打开文件夹",
+        desc: "将本地项目添加到应用",
+        keys: &["⌘O"],
+    },
+    ShortcutDef {
+        category: "其他",
+        title: "前往技能",
+        desc: "浏览已安装和推荐的技能",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "其他",
+        title: "强制重新加载技能",
+        desc: "刷新当前上下文的技能目录",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "其他",
+        title: "打开控制窗口",
+        desc: "打开语音聊天控制窗口",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "其他",
+        title: "反馈",
+        desc: "发送产品反馈",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "其他",
+        title: "管理定时任务",
+        desc: "打开定时任务列表",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "其他",
+        title: "截取所选区域并添加到当前聊天",
+        desc: "选择屏幕区域，并将截图附加到当前聊天，但不发送",
+        keys: &["⌃⇧4"],
+    },
+    ShortcutDef {
+        category: "其他",
+        title: "截取所选区域并添加到新聊天",
+        desc: "选择屏幕区域，并将截图附加到新聊天，但不发送",
+        keys: &["⌃⌥⇧4"],
+    },
+    ShortcutDef {
+        category: "其他",
+        title: "开始跟踪记录",
+        desc: "开始或停止跟踪记录",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "其他",
+        title: "退出登录",
+        desc: "退出当前登录状态",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "其他",
+        title: "显示迷你界面",
+        desc: "在任意位置显示迷你界面",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "其他",
+        title: "设置",
+        desc: "打开设置",
+        keys: &["⌘,"],
+    },
+    ShortcutDef {
+        category: "其他",
+        title: "打开键盘快捷键设置",
+        desc: "自定义键盘快捷键",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "其他",
+        title: "显示键盘快捷键",
+        desc: "打开键盘快捷键速查表",
+        keys: &["⌘/"],
+    },
+    ShortcutDef {
+        category: "其他",
+        title: "从其他 AI 应用导入",
+        desc: "导入其他应用配置和聊天",
+        keys: &[],
+    },
+    ShortcutDef {
+        category: "其他",
+        title: "MCP",
+        desc: "配置 MCP 服务器",
+        keys: &[],
+    },
 ];
 
 #[derive(Debug, Clone, Copy)]
@@ -932,16 +1657,66 @@ pub struct CompanionDef {
 }
 
 pub const COMPANIONS: &[CompanionDef] = &[
-    CompanionDef { id: "none", name: "无", desc: "轻量级极简模式", color: (160, 160, 170) },
-    CompanionDef { id: "claw", name: "Claw", desc: "经典红甲终端像素伙伴", color: (220, 53, 47) },
-    CompanionDef { id: "dewey", name: "Dewey", desc: "适合专注开发的沉静伙伴", color: (99, 102, 241) },
-    CompanionDef { id: "fireball", name: "Fireball", desc: "高频迭代的热情能量体", color: (239, 68, 68) },
-    CompanionDef { id: "hoots", name: "Hoots", desc: "目光敏锐的夜间猫头鹰", color: (161, 98, 7) },
-    CompanionDef { id: "rocky", name: "Rocky", desc: "面对巨型 diff 的稳重石块", color: (100, 116, 139) },
-    CompanionDef { id: "seedy", name: "Seedy", desc: "孕育新想法的嫩绿幼芽", color: (22, 163, 74) },
-    CompanionDef { id: "stacky", name: "Stacky", desc: "均衡堆叠的深度工作伙伴", color: (14, 165, 233) },
-    CompanionDef { id: "bsod", name: "BSOD", desc: "迷你蓝屏小精灵", color: (29, 78, 216) },
-    CompanionDef { id: "null", name: "Null Signal", desc: "来自虚空的安静信号", color: (39, 39, 42) },
+    CompanionDef {
+        id: "none",
+        name: "无",
+        desc: "轻量级极简模式",
+        color: (160, 160, 170),
+    },
+    CompanionDef {
+        id: "claw",
+        name: "Claw",
+        desc: "经典红甲终端像素伙伴",
+        color: (220, 53, 47),
+    },
+    CompanionDef {
+        id: "dewey",
+        name: "Dewey",
+        desc: "适合专注开发的沉静伙伴",
+        color: (99, 102, 241),
+    },
+    CompanionDef {
+        id: "fireball",
+        name: "Fireball",
+        desc: "高频迭代的热情能量体",
+        color: (239, 68, 68),
+    },
+    CompanionDef {
+        id: "hoots",
+        name: "Hoots",
+        desc: "目光敏锐的夜间猫头鹰",
+        color: (161, 98, 7),
+    },
+    CompanionDef {
+        id: "rocky",
+        name: "Rocky",
+        desc: "面对巨型 diff 的稳重石块",
+        color: (100, 116, 139),
+    },
+    CompanionDef {
+        id: "seedy",
+        name: "Seedy",
+        desc: "孕育新想法的嫩绿幼芽",
+        color: (22, 163, 74),
+    },
+    CompanionDef {
+        id: "stacky",
+        name: "Stacky",
+        desc: "均衡堆叠的深度工作伙伴",
+        color: (14, 165, 233),
+    },
+    CompanionDef {
+        id: "bsod",
+        name: "BSOD",
+        desc: "迷你蓝屏小精灵",
+        color: (29, 78, 216),
+    },
+    CompanionDef {
+        id: "null",
+        name: "Null Signal",
+        desc: "来自虚空的安静信号",
+        color: (39, 39, 42),
+    },
 ];
 
 #[derive(Debug, Clone, Default)]
@@ -1229,7 +2004,8 @@ pub fn save_json_object(path: &Path, obj: &serde_json::Map<String, Value>) -> Re
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
-    let bytes = serde_json::to_vec_pretty(&Value::Object(obj.clone())).map_err(|e| e.to_string())?;
+    let bytes =
+        serde_json::to_vec_pretty(&Value::Object(obj.clone())).map_err(|e| e.to_string())?;
     fs::write(path, bytes).map_err(|e| e.to_string())
 }
 
@@ -1354,7 +2130,10 @@ pub fn upsert_claw_mcp_server(path: &Path, name: &str, command_line: &str) -> Re
     if cmd.starts_with("http://") || cmd.starts_with("https://") {
         smap.insert(n.to_owned(), serde_json::json!({ "url": cmd }));
     } else {
-        smap.insert(n.to_owned(), serde_json::json!({ "command": cmd, "args": args }));
+        smap.insert(
+            n.to_owned(),
+            serde_json::json!({ "command": cmd, "args": args }),
+        );
     }
     save_json_object(path, &obj)
 }
@@ -1379,7 +2158,16 @@ pub fn probe_provider_health(base_url: &str) -> Result<String, String> {
         format!("{clean}/models")
     };
     let out = Command::new("/usr/bin/curl")
-        .args(["-sS", "-m", "2", "-o", "/dev/null", "-w", "%{http_code}", &target])
+        .args([
+            "-sS",
+            "-m",
+            "2",
+            "-o",
+            "/dev/null",
+            "-w",
+            "%{http_code}",
+            &target,
+        ])
         .output()
         .map_err(|e| e.to_string())?;
     let code = String::from_utf8_lossy(&out.stdout).trim().to_owned();
@@ -1459,7 +2247,12 @@ pub fn detect_git_repo_info(cwd: &str) -> (String, String) {
 pub fn export_claw_backup() -> Result<PathBuf, String> {
     let root = home_dir().join(".claw");
     let mut bundle = serde_json::Map::new();
-    for file in ["gui-prefs.json", "gui-sessions.json", "codex-settings.json", "settings.json"] {
+    for file in [
+        "gui-prefs.json",
+        "gui-sessions.json",
+        "codex-settings.json",
+        "settings.json",
+    ] {
         let p = root.join(file);
         if let Ok(bytes) = fs::read(&p)
             && let Ok(val) = serde_json::from_slice::<Value>(&bytes)
@@ -1528,7 +2321,8 @@ pub fn scan_macos_control_status() -> MacosControlStatus {
     let home = home_dir();
     let plugin_dir = home.join(".gemini/config/plugins/antigravity-macos-control");
     let driver_path = plugin_dir.join("bin/antigravity-macos-driver");
-    let memory_path = home.join("Library/Application Support/antigravity-macos-control/memory.json");
+    let memory_path =
+        home.join("Library/Application Support/antigravity-macos-control/memory.json");
     let version = fs::read(plugin_dir.join("plugin.json"))
         .ok()
         .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
@@ -1562,34 +2356,36 @@ pub fn scan_macos_control_status() -> MacosControlStatus {
                     .unwrap_or(bid)
                     .to_owned();
                 let hits = item.get("hits").and_then(Value::as_u64).unwrap_or(0);
-                let entry = by_bundle
-                    .entry(bid.to_owned())
-                    .or_insert_with(|| MacosControlAppProfile {
-                        name,
-                        bundle_id: bid.to_owned(),
-                        hits: 0,
-                        needs_enhanced_ax: false,
-                        recommended_max_depth: 0,
-                    });
+                let entry =
+                    by_bundle
+                        .entry(bid.to_owned())
+                        .or_insert_with(|| MacosControlAppProfile {
+                            name,
+                            bundle_id: bid.to_owned(),
+                            hits: 0,
+                            needs_enhanced_ax: false,
+                            recommended_max_depth: 0,
+                        });
                 entry.hits = entry.hits.max(hits);
             }
         }
         if let Some(profs) = val.get("profiles").and_then(Value::as_object) {
             profiles_count = profs.len();
             for (bid, p) in profs {
-                let entry = by_bundle
-                    .entry(bid.clone())
-                    .or_insert_with(|| MacosControlAppProfile {
-                        name: p
-                            .get("app")
-                            .and_then(Value::as_str)
-                            .unwrap_or(bid)
-                            .to_owned(),
-                        bundle_id: bid.clone(),
-                        hits: 0,
-                        needs_enhanced_ax: false,
-                        recommended_max_depth: 0,
-                    });
+                let entry =
+                    by_bundle
+                        .entry(bid.clone())
+                        .or_insert_with(|| MacosControlAppProfile {
+                            name: p
+                                .get("app")
+                                .and_then(Value::as_str)
+                                .unwrap_or(bid)
+                                .to_owned(),
+                            bundle_id: bid.clone(),
+                            hits: 0,
+                            needs_enhanced_ax: false,
+                            recommended_max_depth: 0,
+                        });
                 entry.needs_enhanced_ax = p
                     .get("needs_enhanced_ax")
                     .and_then(Value::as_bool)

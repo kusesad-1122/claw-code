@@ -37,13 +37,13 @@ use crate::inspector::{
 use crate::local_data::{
     CommandResult, ConfigAssetItem, DirEntryItem, FilePreview, GitReviewReport, MarketplacePlugin,
     PluginItem, SkillIconInfo, fetch_plugins, fetch_quota, home_dir, install_plugin,
-    list_workspace_dir, load_git_review, load_marketplace_plugins, load_skill_icon_map,
-    load_claw_skills_and_assets, read_workspace_file, run_side_ask, run_workspace_command,
+    list_workspace_dir, load_claw_skills_and_assets, load_git_review, load_marketplace_plugins,
+    load_skill_icon_map, read_workspace_file, run_side_ask, run_workspace_command,
     set_plugin_enabled, uninstall_plugin,
 };
 use crate::pages::{
-    ChatViewState, Page, PageAction, PluginDetailMeta, PluginDetailTab,
-    load_plugin_detail_meta, render_chat_area, render_plugins_page, render_skills_page,
+    ChatViewState, Page, PageAction, PluginDetailMeta, PluginDetailTab, load_plugin_detail_meta,
+    render_chat_area, render_plugins_page, render_skills_page,
 };
 use crate::popovers::{
     PopoverAction, PopoverCtx, PopoverKind, initials, mode_accent_color, mode_icon, mode_label_zh,
@@ -1713,8 +1713,9 @@ impl eframe::App for AgyNativeApp {
             self.page = Page::Settings;
         }
         if ctx.input(|i| {
-            (i.modifiers.command && i.modifiers.shift && i.key_pressed(egui::Key::S))
-                || (i.modifiers.command && !i.modifiers.shift && i.key_pressed(egui::Key::B))
+            i.modifiers.command
+                && ((i.modifiers.shift && i.key_pressed(egui::Key::S))
+                    || (!i.modifiers.shift && i.key_pressed(egui::Key::B)))
         }) {
             self.sidebar_open = !self.sidebar_open;
         }
@@ -1835,10 +1836,7 @@ impl eframe::App for AgyNativeApp {
                     let center = ui.max_rect().center();
                     let ar =
                         Rect::from_center_size(center - Vec2::new(0.0, 14.0), Vec2::splat(60.0));
-                    if let Some(tex) =
-                        self.icons
-                            .brand(&ctx, crate::icons::BrandIcon::Claw, dark)
-                    {
+                    if let Some(tex) = self.icons.brand(&ctx, crate::icons::BrandIcon::Claw, dark) {
                         ui.painter().image(
                             tex.id(),
                             ar,
@@ -1940,7 +1938,9 @@ impl eframe::App for AgyNativeApp {
                                 .corner_radius(CornerRadius::same(10))
                                 .inner_margin(Margin::symmetric(12, 6))
                                 .show(ui, |ui| {
-                                    ui.label(RichText::new(msg).size(12.2).color(pal.text_emphasis));
+                                    ui.label(
+                                        RichText::new(msg).size(12.2).color(pal.text_emphasis),
+                                    );
                                 });
                         });
                     ctx.request_repaint_after(Duration::from_millis(250));

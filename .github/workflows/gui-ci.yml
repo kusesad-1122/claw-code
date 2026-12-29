@@ -1,0 +1,63 @@
+name: GUI CI
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/gui-ci.yml
+      - gui/**
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/gui-ci.yml
+      - gui/**
+  workflow_dispatch:
+    inputs:
+      macos_runner:
+        description: Runner for the macOS native compile check
+        required: false
+        default: macos-latest
+        type: choice
+        options:
+          - macos-latest
+          - macos-15
+          - macos-15-intel
+
+concurrency:
+  group: gui-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: gui
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  gui-macos:
+    name: GUI native compile check (${{ inputs.macos_runner || 'macos-latest' }}, Rust 1.95)
+    runs-on: ${{ inputs.macos_runner || 'macos-latest' }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249
+        with:
+          toolchain: "1.95.0"
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          workspaces: gui -> target
+
+      - name: Check formatting
+        run: cargo fmt --all --check
+
+      - name: Run workspace clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Run workspace tests
+        run: cargo test --workspace --locked

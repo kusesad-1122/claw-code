@@ -31,7 +31,6 @@ pub fn format_tokens_upper(n: u64) -> String {
 }
 
 #[must_use]
-#[cfg_attr(not(test), expect(dead_code, reason = "used by unit tests"))]
 pub fn format_reset_countdown(iso: &str) -> String {
     if iso.trim().is_empty() {
         return String::new();
@@ -59,7 +58,6 @@ pub fn format_reset_countdown(iso: &str) -> String {
     }
 }
 
-#[cfg_attr(not(test), expect(dead_code, reason = "used by unit tests"))]
 fn parse_rfc3339_utc(s: &str) -> Option<i64> {
     let body = s.strip_suffix('Z').unwrap_or(s);
     let (date, time) = body.split_once('T')?;
@@ -125,7 +123,6 @@ pub fn paint_ring(
 }
 
 #[must_use]
-#[expect(dead_code, reason = "claw-code uses API token billing rather than quota buckets")]
 pub fn quota_ring_color(fraction: f64) -> Color32 {
     if fraction < 0.15 {
         Color32::from_rgb(0xEF, 0x44, 0x44)

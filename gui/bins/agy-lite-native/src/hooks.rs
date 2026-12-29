@@ -25,7 +25,6 @@ pub fn load_session_hook_events(_session_id: &str) -> Vec<HookEvent> {
     Vec::new()
 }
 
-#[cfg_attr(not(test), expect(dead_code, reason = "used by hook summary tests"))]
 fn extract_content_line(content: &str) -> String {
     for line in content.lines() {
         let trimmed = line.trim();
@@ -41,7 +40,6 @@ fn extract_content_line(content: &str) -> String {
         .to_owned()
 }
 
-#[cfg_attr(not(test), expect(dead_code, reason = "used by hook summary tests"))]
 pub fn summarize_hook_label(content: &str) -> (String, String) {
     let line = extract_content_line(content);
     if let Some(start) = line.find("[agy-dart TTL保活")
@@ -61,5 +59,3 @@ pub fn summarize_hook_label(content: &str) -> (String, String) {
     }
     ("来自 System 的消息".to_owned(), line)
 }
-
-
