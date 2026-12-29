@@ -24,7 +24,6 @@ pub enum DataStore {
 }
 
 impl DataStore {
-    #[expect(dead_code, reason = "retained for CLI store compatibility")]
     #[must_use]
     pub const fn app_data_dir(self) -> &'static str {
         match self {
@@ -33,7 +32,6 @@ impl DataStore {
         }
     }
 
-    #[expect(dead_code, reason = "retained for CLI store compatibility")]
     #[must_use]
     pub const fn label(self) -> &'static str {
         match self {

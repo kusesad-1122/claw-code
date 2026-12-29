@@ -1713,8 +1713,9 @@ impl eframe::App for AgyNativeApp {
             self.page = Page::Settings;
         }
         if ctx.input(|i| {
-            (i.modifiers.command && i.modifiers.shift && i.key_pressed(egui::Key::S))
-                || (i.modifiers.command && !i.modifiers.shift && i.key_pressed(egui::Key::B))
+            i.modifiers.command
+                && ((i.modifiers.shift && i.key_pressed(egui::Key::S))
+                    || (!i.modifiers.shift && i.key_pressed(egui::Key::B)))
         }) {
             self.sidebar_open = !self.sidebar_open;
         }

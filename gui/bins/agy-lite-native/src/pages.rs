@@ -28,7 +28,6 @@ pub enum Page {
     Settings,
 }
 
-#[expect(dead_code, reason = "replaced by 32-page Codex Settings view")]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SettingsTab {
     General,
