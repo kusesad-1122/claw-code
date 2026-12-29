@@ -1,0 +1,52 @@
+name: GUI CI
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/gui-ci.yml
+      - gui/**
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/gui-ci.yml
+      - gui/**
+  workflow_dispatch:
+
+concurrency:
+  group: gui-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: gui
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  gui-macos:
+    name: GUI fmt, clippy and tests (macos-15, Rust 1.95)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249
+        with:
+          toolchain: "1.95.0"
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          workspaces: gui -> target
+
+      - name: Check formatting
+        run: cargo fmt --all --check
+
+      - name: Run workspace clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Run workspace tests
+        run: cargo test --workspace --locked

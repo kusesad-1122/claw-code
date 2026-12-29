@@ -48,13 +48,22 @@ pub enum PageAction {
     RefreshSkills,
     RefreshReview,
     RefreshPlugins,
-    TogglePlugin { name: String, enabled: bool },
+    TogglePlugin {
+        name: String,
+        enabled: bool,
+    },
     InstallPlugin(String),
     UninstallPlugin(String),
-    FetchPluginLogo { name: String, url: String },
+    FetchPluginLogo {
+        name: String,
+        url: String,
+    },
     UseSuggestedPrompt(String),
     SideAsk(String),
-    SetTheme { preset: String, variant: String },
+    SetTheme {
+        preset: String,
+        variant: String,
+    },
     SetAccent(String),
     SetFontSize(f32),
     #[expect(dead_code, reason = "single session store in claw-code")]

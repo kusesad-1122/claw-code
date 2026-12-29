@@ -20,11 +20,11 @@ use crate::codex_settings_data::{
     DiscoveredHook, DiscoveredMcpServer, MacosControlStatus, ProviderEnvStatus,
     SHORTCUT_CATEGORIES, SHORTCUT_DEFAULTS, SettingsGroup, SitePermEntry, StorageStats,
     WorktreeEntry, create_git_worktree, detect_git_repo_info, detect_provider_envs,
-    export_claw_backup, format_bytes, list_git_worktrees, load_json_object,
-    probe_provider_health, read_agents_md, remove_claw_hook, remove_claw_mcp_server,
-    remove_git_worktree, run_macos_control_doctor, save_json_object, scan_claw_hooks,
-    scan_claw_mcp_servers, scan_claw_storage, scan_macos_control_status,
-    set_macos_control_mcp_enabled, upsert_claw_hook, upsert_claw_mcp_server, write_agents_md,
+    export_claw_backup, format_bytes, list_git_worktrees, load_json_object, probe_provider_health,
+    read_agents_md, remove_claw_hook, remove_claw_mcp_server, remove_git_worktree,
+    run_macos_control_doctor, save_json_object, scan_claw_hooks, scan_claw_mcp_servers,
+    scan_claw_storage, scan_macos_control_status, set_macos_control_mcp_enabled, upsert_claw_hook,
+    upsert_claw_mcp_server, write_agents_md,
 };
 use crate::codex_settings_ext::{
     DiagnosticsInput, DiscoveredMarketplacePlugin, ExtendedMcpServer, FEATURE_CATEGORIES,
@@ -329,9 +329,7 @@ impl CodexSettingsState {
             CodexSettingsTab::DeviceStorage if self.storage_stats.is_none() => {
                 self.storage_stats = Some(scan_claw_storage());
             }
-            CodexSettingsTab::Hooks
-                if self.discovered_hooks.is_none() || self.hooks_cwd != cwd =>
-            {
+            CodexSettingsTab::Hooks if self.discovered_hooks.is_none() || self.hooks_cwd != cwd => {
                 self.discovered_hooks = Some(scan_claw_hooks(cwd));
                 self.hooks_cwd = cwd.to_owned();
             }
@@ -355,9 +353,7 @@ impl CodexSettingsState {
                     self.trigger_provider_probes(ctx);
                 }
             }
-            CodexSettingsTab::Git | CodexSettingsTab::CodeReview
-                if self.git_info_cwd != cwd =>
-            {
+            CodexSettingsTab::Git | CodexSettingsTab::CodeReview if self.git_info_cwd != cwd => {
                 self.git_info = detect_git_repo_info(cwd);
                 self.git_info_cwd = cwd.to_owned();
             }
@@ -370,9 +366,7 @@ impl CodexSettingsState {
             CodexSettingsTab::ComputerControl if self.mc_status.is_none() => {
                 self.mc_status = Some(scan_macos_control_status());
             }
-            CodexSettingsTab::McpServers
-                if self.ext_mcps.is_none() || self.ext_mcps_cwd != cwd =>
-            {
+            CodexSettingsTab::McpServers if self.ext_mcps.is_none() || self.ext_mcps_cwd != cwd => {
                 self.ext_mcps = Some(scan_extended_mcp_servers(cwd));
                 self.ext_mcps_cwd = cwd.to_owned();
             }
@@ -441,8 +435,7 @@ pub fn render_codex_settings(
             let mut pts = Vec::with_capacity(19);
             pts.push(Pos2::new(rect.left() + 0.5, rect.bottom()));
             for i in 0..=16 {
-                let ang = std::f32::consts::PI
-                    + (std::f32::consts::FRAC_PI_2 * i as f32) / 16.0;
+                let ang = std::f32::consts::PI + (std::f32::consts::FRAC_PI_2 * i as f32) / 16.0;
                 pts.push(Pos2::new(cx + r * ang.cos(), cy + r * ang.sin()));
             }
             pts.push(Pos2::new(rect.right(), rect.top() + 0.5));
@@ -556,7 +549,10 @@ fn render_settings_sidebar(
         FontId::new(13.2, semibold_family()),
         pal.text_emphasis,
     );
-    if back_resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+    if back_resp
+        .on_hover_cursor(egui::CursorIcon::PointingHand)
+        .clicked()
+    {
         actions.push(CodexSettingsAction::BackToApp);
     }
 
@@ -590,7 +586,11 @@ fn render_settings_sidebar(
                 ui.add_space(3.0);
                 for tab in tabs {
                     let active = st.tab == tab;
-                    let h = if tab == CodexSettingsTab::Profile { 34.0 } else { 30.0 };
+                    let h = if tab == CodexSettingsTab::Profile {
+                        34.0
+                    } else {
+                        30.0
+                    };
                     let (rr, resp) =
                         ui.allocate_exact_size(Vec2::new(ui.available_width(), h), Sense::click());
                     if active {
@@ -656,14 +656,13 @@ fn render_settings_sidebar(
                                     egui::FontFamily::Proportional
                                 },
                             ),
-                            if active {
-                                pal.text_emphasis
-                            } else {
-                                pal.text
-                            },
+                            if active { pal.text_emphasis } else { pal.text },
                         );
                     }
-                    if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                    if resp
+                        .on_hover_cursor(egui::CursorIcon::PointingHand)
+                        .clicked()
+                    {
                         st.tab = tab;
                     }
                 }
@@ -709,9 +708,16 @@ fn render_tab_body(
         CodexSettingsTab::Ads => page_ads(ui, st, pal, actions),
         CodexSettingsTab::DeviceStorage => page_device_storage(ui, st, pal, actions),
         CodexSettingsTab::DataControls => page_data_controls(ui, st, pal, actions),
-        CodexSettingsTab::Plugins => {
-            page_plugins(ui, st, ctx.snap, ctx.installed_plugins, ctx.skills_items, ctx.icons, pal, actions)
-        }
+        CodexSettingsTab::Plugins => page_plugins(
+            ui,
+            st,
+            ctx.snap,
+            ctx.installed_plugins,
+            ctx.skills_items,
+            ctx.icons,
+            pal,
+            actions,
+        ),
         CodexSettingsTab::McpServers => page_mcp_servers(ui, st, ctx.snap, ctx.icons, pal, actions),
         CodexSettingsTab::Passwords => page_passwords(ui, st, pal, actions),
         CodexSettingsTab::ComputerControl => page_computer_control(ui, st, ctx.icons, pal, actions),
@@ -725,7 +731,15 @@ fn render_tab_body(
         CodexSettingsTab::Git => page_git(ui, st, pal),
         CodexSettingsTab::Environments => page_environments(ui, st, ctx.snap, pal, actions),
         CodexSettingsTab::Worktrees => page_worktrees(ui, st, ctx.snap, pal, actions),
-        CodexSettingsTab::Debug => page_debug(ui, st, ctx.snap, ctx.installed_plugins.len(), ctx.skills_items.len(), pal, actions),
+        CodexSettingsTab::Debug => page_debug(
+            ui,
+            st,
+            ctx.snap,
+            ctx.installed_plugins.len(),
+            ctx.skills_items.len(),
+            pal,
+            actions,
+        ),
     }
 }
 
@@ -769,12 +783,7 @@ fn section_header(ui: &mut Ui, title: &str, pal: &Palette) {
     hairline(ui, pal);
 }
 
-fn section_header_with_right(
-    ui: &mut Ui,
-    title: &str,
-    pal: &Palette,
-    right: impl FnOnce(&mut Ui),
-) {
+fn section_header_with_right(ui: &mut Ui, title: &str, pal: &Palette, right: impl FnOnce(&mut Ui)) {
     ui.horizontal(|ui| {
         ui.label(strong_text(title, 13.8, pal.text_emphasis));
         ui.with_layout(Layout::right_to_left(Align::Center), right);
@@ -785,8 +794,10 @@ fn section_header_with_right(
 
 fn hairline(ui: &mut Ui, pal: &Palette) {
     let (r, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 1.0), Sense::hover());
-    ui.painter()
-        .line_segment([r.left_center(), r.right_center()], Stroke::new(1.0, subtle_hairline(pal)));
+    ui.painter().line_segment(
+        [r.left_center(), r.right_center()],
+        Stroke::new(1.0, subtle_hairline(pal)),
+    );
 }
 
 fn local_note(ui: &mut Ui, text: &str, pal: &Palette) {
@@ -801,13 +812,7 @@ fn local_note(ui: &mut Ui, text: &str, pal: &Palette) {
     ui.add_space(16.0);
 }
 
-fn setting_row(
-    ui: &mut Ui,
-    title: &str,
-    desc: &str,
-    pal: &Palette,
-    right: impl FnOnce(&mut Ui),
-) {
+fn setting_row(ui: &mut Ui, title: &str, desc: &str, pal: &Palette, right: impl FnOnce(&mut Ui)) {
     ui.add_space(13.0);
     ui.horizontal(|ui| {
         let max_left = (ui.available_width() - 230.0).max(160.0);
@@ -843,7 +848,9 @@ fn toggle_row(ui: &mut Ui, title: &str, desc: &str, val: &mut bool, pal: &Palett
 fn ios_toggle(ui: &mut Ui, val: &mut bool, pal: &Palette) -> bool {
     let size = Vec2::new(38.0, 22.0);
     let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
-    let clicked = resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked();
+    let clicked = resp
+        .on_hover_cursor(egui::CursorIcon::PointingHand)
+        .clicked();
     if clicked {
         *val = !*val;
     }
@@ -862,8 +869,11 @@ fn ios_toggle(ui: &mut Ui, val: &mut bool, pal: &Palette) -> bool {
     };
     let kc = Pos2::new(knob_x, rect.center().y);
     // Crisp tactile knob drop shadow
-    ui.painter()
-        .circle_filled(Pos2::new(kc.x, kc.y + 1.0), 9.0, Color32::from_rgba_unmultiplied(0, 0, 0, 34));
+    ui.painter().circle_filled(
+        Pos2::new(kc.x, kc.y + 1.0),
+        9.0,
+        Color32::from_rgba_unmultiplied(0, 0, 0, 34),
+    );
     ui.painter().circle_filled(kc, 8.8, Color32::WHITE);
     clicked
 }
@@ -876,7 +886,8 @@ fn pill_button(ui: &mut Ui, label: &str, pal: &Palette) -> bool {
             .corner_radius(CornerRadius::same(10))
             .min_size(Vec2::new(56.0, 29.0)),
     );
-    resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked()
+    resp.on_hover_cursor(egui::CursorIcon::PointingHand)
+        .clicked()
 }
 
 fn soft_pill_button(ui: &mut Ui, label: &str, pal: &Palette) -> bool {
@@ -887,12 +898,16 @@ fn soft_pill_button(ui: &mut Ui, label: &str, pal: &Palette) -> bool {
             .corner_radius(CornerRadius::same(10))
             .min_size(Vec2::new(56.0, 29.0)),
     );
-    resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked()
+    resp.on_hover_cursor(egui::CursorIcon::PointingHand)
+        .clicked()
 }
 
 fn dark_pill_button(ui: &mut Ui, label: &str, pal: &Palette) -> bool {
     let (fill, fg) = if pal.is_dark() {
-        (Color32::from_rgb(0xF4, 0xF4, 0xF5), Color32::from_rgb(0x18, 0x18, 0x1B))
+        (
+            Color32::from_rgb(0xF4, 0xF4, 0xF5),
+            Color32::from_rgb(0x18, 0x18, 0x1B),
+        )
     } else {
         (Color32::from_rgb(0x18, 0x18, 0x1B), Color32::WHITE)
     };
@@ -903,7 +918,8 @@ fn dark_pill_button(ui: &mut Ui, label: &str, pal: &Palette) -> bool {
             .corner_radius(CornerRadius::same(10))
             .min_size(Vec2::new(58.0, 29.0)),
     );
-    resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked()
+    resp.on_hover_cursor(egui::CursorIcon::PointingHand)
+        .clicked()
 }
 
 fn danger_pill_button(ui: &mut Ui, label: &str, pal: &Palette) -> bool {
@@ -914,7 +930,8 @@ fn danger_pill_button(ui: &mut Ui, label: &str, pal: &Palette) -> bool {
             .corner_radius(CornerRadius::same(10))
             .min_size(Vec2::new(56.0, 29.0)),
     );
-    resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked()
+    resp.on_hover_cursor(egui::CursorIcon::PointingHand)
+        .clicked()
 }
 
 fn pink_trash_button(ui: &mut Ui, pal: &Palette) -> bool {
@@ -926,7 +943,8 @@ fn pink_trash_button(ui: &mut Ui, pal: &Palette) -> bool {
     };
     ui.painter().circle_filled(rect.center(), 14.0, bg);
     paint_trash_icon(ui.painter(), rect.center(), pal.del);
-    resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked()
+    resp.on_hover_cursor(egui::CursorIcon::PointingHand)
+        .clicked()
 }
 
 /// Crisp Codex white bordered single-line input box.
@@ -1001,7 +1019,11 @@ fn codex_search_pill(
                         } else {
                             pal.text_secondary
                         }))
-                        .fill(if *km { pal.accent } else { pal.surface_secondary })
+                        .fill(if *km {
+                            pal.accent
+                        } else {
+                            pal.surface_secondary
+                        })
                         .corner_radius(CornerRadius::same(6))
                         .min_size(Vec2::new(26.0, 22.0)),
                     );
@@ -1050,7 +1072,11 @@ fn pill_dropdown(
     let prev = selected.clone();
     styled_combobox(ui, pal, |ui| {
         egui::ComboBox::from_id_salt(id)
-            .selected_text(RichText::new(selected.as_str()).size(12.4).color(pal.text_emphasis))
+            .selected_text(
+                RichText::new(selected.as_str())
+                    .size(12.4)
+                    .color(pal.text_emphasis),
+            )
             .show_ui(ui, |ui| {
                 for &opt in options {
                     if ui.selectable_label(selected.as_str() == opt, opt).clicked() {
@@ -1122,7 +1148,11 @@ fn soft_segmented(ui: &mut Ui, selected: &mut String, options: &[&str], pal: &Pa
                     .corner_radius(CornerRadius::same(10))
                     .min_size(Vec2::new(48.0, 28.0)),
                 );
-                if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() && !active {
+                if resp
+                    .on_hover_cursor(egui::CursorIcon::PointingHand)
+                    .clicked()
+                    && !active
+                {
                     *selected = opt.to_owned();
                     changed = true;
                 }
@@ -1163,7 +1193,10 @@ fn soft_tab_pills(ui: &mut Ui, active_idx: &mut u8, labels: &[&str], pal: &Palet
                 .corner_radius(CornerRadius::same(10))
                 .min_size(Vec2::new(0.0, 30.0)),
             );
-            if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+            if resp
+                .on_hover_cursor(egui::CursorIcon::PointingHand)
+                .clicked()
+            {
                 *active_idx = i as u8;
             }
         }
@@ -1177,7 +1210,10 @@ fn dark_cat_pills(ui: &mut Ui, active_idx: &mut u8, labels: &[&str], pal: &Palet
             let act = usize::from(*active_idx) == i;
             let (fill, fg) = if act {
                 if pal.is_dark() {
-                    (Color32::from_rgb(0xF4, 0xF4, 0xF5), Color32::from_rgb(0x18, 0x18, 0x1B))
+                    (
+                        Color32::from_rgb(0xF4, 0xF4, 0xF5),
+                        Color32::from_rgb(0x18, 0x18, 0x1B),
+                    )
                 } else {
                     (Color32::from_rgb(0x18, 0x18, 0x1B), Color32::WHITE)
                 }
@@ -1191,7 +1227,10 @@ fn dark_cat_pills(ui: &mut Ui, active_idx: &mut u8, labels: &[&str], pal: &Palet
                     .corner_radius(CornerRadius::same(14))
                     .min_size(Vec2::new(0.0, 28.0)),
             );
-            if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+            if resp
+                .on_hover_cursor(egui::CursorIcon::PointingHand)
+                .clicked()
+            {
                 *active_idx = i as u8;
             }
         }
@@ -1225,7 +1264,12 @@ fn page_profile(
     plugins: &[PluginItem],
     pal: &Palette,
 ) {
-    page_header(ui, &st.prefs.display_name, "个人资料与本地活动概览（仅保存于本机）", pal);
+    page_header(
+        ui,
+        &st.prefs.display_name,
+        "个人资料与本地活动概览（仅保存于本机）",
+        pal,
+    );
     ui.horizontal(|ui| {
         let (ar, _) = ui.allocate_exact_size(Vec2::splat(64.0), Sense::hover());
         ui.painter()
@@ -1259,7 +1303,11 @@ fn page_profile(
                     st.dirty = true;
                 }
             });
-            ui.label(RichText::new("可见性：私有（本地桌面端）").size(11.6).color(pal.text_muted));
+            ui.label(
+                RichText::new("可见性：私有（本地桌面端）")
+                    .size(11.6)
+                    .color(pal.text_muted),
+            );
         });
     });
 
@@ -1275,7 +1323,12 @@ fn page_profile(
     ui.add_space(24.0);
     section_header(ui, "Token 活动", pal);
     ui.add_space(10.0);
-    soft_tab_pills(ui, &mut st.profile_range, &["每天", "每周", "累计总量"], pal);
+    soft_tab_pills(
+        ui,
+        &mut st.profile_range,
+        &["每天", "每周", "累计总量"],
+        pal,
+    );
     ui.add_space(10.0);
     let total_tok = snap.context_used.max(snap.last_tokens);
     let bars = match st.profile_range {
@@ -1290,40 +1343,67 @@ fn page_profile(
         .inner_margin(Margin::same(16))
         .show(ui, |ui| {
             ui.horizontal(|ui| {
-                ui.label(strong_text(format!("当前会话 Token：{total_tok}"), 13.6, pal.text_emphasis));
+                ui.label(strong_text(
+                    format!("当前会话 Token：{total_tok}"),
+                    13.6,
+                    pal.text_emphasis,
+                ));
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     ui.label(
-                        RichText::new(format!("历史会话：{}", snap.recent_sessions.len() + snap.pinned_sessions.len()))
-                            .size(12.0)
-                            .color(pal.text_muted),
+                        RichText::new(format!(
+                            "历史会话：{}",
+                            snap.recent_sessions.len() + snap.pinned_sessions.len()
+                        ))
+                        .size(12.0)
+                        .color(pal.text_muted),
                     );
                 });
             });
             ui.add_space(12.0);
-            let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 64.0), Sense::hover());
+            let (rect, _) =
+                ui.allocate_exact_size(Vec2::new(ui.available_width(), 64.0), Sense::hover());
             let bw = (rect.width() - 6.0 * 10.0) / 7.0;
             for (i, frac) in bars.iter().enumerate() {
                 let bh = (rect.height() * *frac).max(6.0);
                 let x = rect.left() + i as f32 * (bw + 10.0);
-                let bar = Rect::from_min_max(Pos2::new(x, rect.bottom() - bh), Pos2::new(x + bw, rect.bottom()));
-                ui.painter().rect_filled(bar, CornerRadius::same(5), pal.accent.gamma_multiply(0.85));
+                let bar = Rect::from_min_max(
+                    Pos2::new(x, rect.bottom() - bh),
+                    Pos2::new(x + bw, rect.bottom()),
+                );
+                ui.painter().rect_filled(
+                    bar,
+                    CornerRadius::same(5),
+                    pal.accent.gamma_multiply(0.85),
+                );
             }
         });
 
     ui.add_space(22.0);
     section_header(ui, "洞察", pal);
     ui.add_space(8.0);
-    ui.label(RichText::new(format!("当前工作目录：{}", snap.cwd)).size(12.4).color(pal.text_secondary));
+    ui.label(
+        RichText::new(format!("当前工作目录：{}", snap.cwd))
+            .size(12.4)
+            .color(pal.text_secondary),
+    );
     ui.add_space(18.0);
     section_header(ui, "热门插件", pal);
     ui.add_space(8.0);
     if plugins.is_empty() {
-        ui.label(RichText::new("暂未检测到已启用插件").size(12.2).color(pal.text_muted));
+        ui.label(
+            RichText::new("暂未检测到已启用插件")
+                .size(12.2)
+                .color(pal.text_muted),
+        );
     } else {
         for p in plugins.iter().take(4) {
             ui.horizontal(|ui| {
                 ui.label(strong_text(&p.name, 12.8, pal.text_emphasis));
-                ui.label(RichText::new(&p.description).size(12.0).color(pal.text_secondary));
+                ui.label(
+                    RichText::new(&p.description)
+                        .size(12.0)
+                        .color(pal.text_secondary),
+                );
             });
             ui.add_space(4.0);
         }
@@ -1340,58 +1420,117 @@ fn page_account(
     pal: &Palette,
     actions: &mut Vec<CodexSettingsAction>,
 ) {
-    page_header(ui, "账户", "查看你的本地账户详情（已脱敏，未同步任何云端个人信息）", pal);
+    page_header(
+        ui,
+        "账户",
+        "查看你的本地账户详情（已脱敏，未同步任何云端个人信息）",
+        pal,
+    );
     section_header(ui, "详细信息", pal);
-    setting_row(ui, "姓名", "与你的本地工作区关联的显示名称", pal, |ui| {
-        if codex_input(ui, &mut st.prefs.display_name, "显示名称", 180.0, pal) {
-            st.dirty = true;
-        }
-    });
+    setting_row(
+        ui,
+        "姓名",
+        "与你的本地工作区关联的显示名称",
+        pal,
+        |ui| {
+            if codex_input(ui, &mut st.prefs.display_name, "显示名称", 180.0, pal) {
+                st.dirty = true;
+            }
+        },
+    );
     setting_row(ui, "用户名", "本地工作区标识", pal, |ui| {
         if codex_input(ui, &mut st.prefs.username, "@local", 180.0, pal) {
             st.dirty = true;
         }
     });
-    setting_row(ui, "电子邮箱", "本地模式无需绑定真实邮箱", pal, |ui| {
-        ui.label(RichText::new(&st.prefs.account_email_placeholder).size(12.2).color(pal.text_muted));
-    });
+    setting_row(
+        ui,
+        "电子邮箱",
+        "本地模式无需绑定真实邮箱",
+        pal,
+        |ui| {
+            ui.label(
+                RichText::new(&st.prefs.account_email_placeholder)
+                    .size(12.2)
+                    .color(pal.text_muted),
+            );
+        },
+    );
     setting_row(ui, "套餐", "当前运行时计费方式", pal, |ui| {
-        ui.label(RichText::new("本地 CLI / API 计费").size(12.4).color(pal.text_emphasis));
+        ui.label(
+            RichText::new("本地 CLI / API 计费")
+                .size(12.4)
+                .color(pal.text_emphasis),
+        );
     });
-    setting_row(ui, "年龄", "用于保护措施的年龄范围", pal, |ui| {
-        ui.label(RichText::new("18 岁及以上").size(12.4).color(pal.text_secondary));
-    });
-    setting_row(ui, "Claw 构建者个人资料", "创建者个人资料中的显示名称", pal, |ui| {
-        if codex_input(ui, &mut st.prefs.builder_name, "Claw Code", 180.0, pal) {
-            st.dirty = true;
-        }
-    });
-    setting_row(ui, "重置本地偏好", "恢复全部本地设置项至默认值", pal, |ui| {
-        if danger_pill_button(ui, "重置", pal) {
-            st.prefs = CodexSettingsPrefs::default();
-            st.dirty = true;
-            actions.push(CodexSettingsAction::Toast("已重置全部本地设置".to_owned()));
-        }
-    });
+    setting_row(
+        ui,
+        "年龄",
+        "用于保护措施的年龄范围",
+        pal,
+        |ui| {
+            ui.label(
+                RichText::new("18 岁及以上")
+                    .size(12.4)
+                    .color(pal.text_secondary),
+            );
+        },
+    );
+    setting_row(
+        ui,
+        "Claw 构建者个人资料",
+        "创建者个人资料中的显示名称",
+        pal,
+        |ui| {
+            if codex_input(ui, &mut st.prefs.builder_name, "Claw Code", 180.0, pal) {
+                st.dirty = true;
+            }
+        },
+    );
+    setting_row(
+        ui,
+        "重置本地偏好",
+        "恢复全部本地设置项至默认值",
+        pal,
+        |ui| {
+            if danger_pill_button(ui, "重置", pal) {
+                st.prefs = CodexSettingsPrefs::default();
+                st.dirty = true;
+                actions.push(CodexSettingsAction::Toast("已重置全部本地设置".to_owned()));
+            }
+        },
+    );
 }
 
 fn page_parental(ui: &mut Ui, pal: &Palette, actions: &mut Vec<CodexSettingsAction>) {
     page_header(ui, "家长控制", "管理通过家长控制关联的家庭账户", pal);
-    local_note(ui, "Claw Code 为本地桌面编程工具，不提供云端家庭账户关联服务。", pal);
+    local_note(
+        ui,
+        "Claw Code 为本地桌面编程工具，不提供云端家庭账户关联服务。",
+        pal,
+    );
     ui.label(
-        RichText::new("家长和青少年可以关联彼此的账户，调整功能、设置限制并添加适合家庭的安全保护措施。")
-            .size(13.0)
-            .color(pal.text_secondary),
+        RichText::new(
+            "家长和青少年可以关联彼此的账户，调整功能、设置限制并添加适合家庭的安全保护措施。",
+        )
+        .size(13.0)
+        .color(pal.text_secondary),
     );
     ui.add_space(16.0);
     if dark_pill_button(ui, "添加家庭成员", pal) {
-        actions.push(CodexSettingsAction::Toast("本地版不包含云端家庭账户".to_owned()));
+        actions.push(CodexSettingsAction::Toast(
+            "本地版不包含云端家庭账户".to_owned(),
+        ));
     }
 }
 
 fn page_trusted_contacts(ui: &mut Ui, pal: &Palette, actions: &mut Vec<CodexSettingsAction>) {
     page_header(ui, "受信任联系人", "管理安全支持联系人设置", pal);
-    local_note(ui, "Claw Code 不收集联系人信息，也不会在本地发送任何外部通知。", pal);
+    local_note(
+        ui,
+        "Claw Code 不收集联系人信息，也不会在本地发送任何外部通知。",
+        pal,
+    );
     ui.label(
         RichText::new("当启用云端安全支持服务时，受信任联系人机制可在紧急情况下提供协助。联系人须年满 18 周岁。")
             .size(13.0)
@@ -1399,7 +1538,9 @@ fn page_trusted_contacts(ui: &mut Ui, pal: &Palette, actions: &mut Vec<CodexSett
     );
     ui.add_space(16.0);
     if dark_pill_button(ui, "添加联系人", pal) {
-        actions.push(CodexSettingsAction::Toast("本地版不连接云端联系人服务".to_owned()));
+        actions.push(CodexSettingsAction::Toast(
+            "本地版不连接云端联系人服务".to_owned(),
+        ));
     }
 }
 
@@ -1429,18 +1570,28 @@ fn page_usage_billing(
     ui.add_space(18.0);
     if st.usage_tab == 0 {
         section_header(ui, "当前套餐", pal);
-        setting_row(ui, "Claw Code 本地版", "按各模型提供商 API 用量计费 · ¥0 订阅费", pal, |ui| {
-            if soft_pill_button(ui, "查看说明", pal) {
-                actions.push(CodexSettingsAction::Toast("Claw Code 直接调用本地或 API 提供商".to_owned()));
-            }
-        });
+        setting_row(
+            ui,
+            "Claw Code 本地版",
+            "按各模型提供商 API 用量计费 · ¥0 订阅费",
+            pal,
+            |ui| {
+                if soft_pill_button(ui, "查看说明", pal) {
+                    actions.push(CodexSettingsAction::Toast(
+                        "Claw Code 直接调用本地或 API 提供商".to_owned(),
+                    ));
+                }
+            },
+        );
         ui.add_space(16.0);
         section_header(ui, "套餐限额", pal);
         ui.add_space(10.0);
         ui.label(
-            RichText::new("本地模式下无云端月度配额封顶，以下卡片展示当前上下文窗口与 Token 占用情况。")
-                .size(12.2)
-                .color(pal.text_secondary),
+            RichText::new(
+                "本地模式下无云端月度配额封顶，以下卡片展示当前上下文窗口与 Token 占用情况。",
+            )
+            .size(12.2)
+            .color(pal.text_secondary),
         );
         ui.add_space(10.0);
         let (pct, remain_text) = if snap.context_size > 0 {
@@ -1459,17 +1610,26 @@ fn page_usage_billing(
                 ui.add_space(4.0);
                 ui.horizontal(|ui| {
                     ui.label(
-                        RichText::new(format!("已用 {} / {} tokens", snap.context_used, snap.context_size))
-                            .size(11.8)
-                            .color(pal.text_secondary),
+                        RichText::new(format!(
+                            "已用 {} / {} tokens",
+                            snap.context_used, snap.context_size
+                        ))
+                        .size(11.8)
+                        .color(pal.text_secondary),
                     );
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        ui.label(RichText::new(&remain_text).size(11.8).color(pal.text_secondary));
+                        ui.label(
+                            RichText::new(&remain_text)
+                                .size(11.8)
+                                .color(pal.text_secondary),
+                        );
                     });
                 });
                 ui.add_space(8.0);
-                let (br, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 7.0), Sense::hover());
-                ui.painter().rect_filled(br, CornerRadius::same(4), subtle_hairline(pal));
+                let (br, _) =
+                    ui.allocate_exact_size(Vec2::new(ui.available_width(), 7.0), Sense::hover());
+                ui.painter()
+                    .rect_filled(br, CornerRadius::same(4), subtle_hairline(pal));
                 let fw = (br.width() * (1.0 - pct)).max(6.0);
                 ui.painter().rect_filled(
                     Rect::from_min_max(br.left_top(), Pos2::new(br.left() + fw, br.bottom())),
@@ -1487,21 +1647,53 @@ fn page_usage_billing(
         ) {
             st.dirty = true;
         }
-        setting_row(ui, "使用限额重置", "本地 API 模式下用量由对应模型提供商控制台重置", pal, |ui| {
-            ui.label(RichText::new("本地无限制").size(12.0).color(pal.text_muted));
-        });
+        setting_row(
+            ui,
+            "使用限额重置",
+            "本地 API 模式下用量由对应模型提供商控制台重置",
+            pal,
+            |ui| {
+                ui.label(RichText::new("本地无限制").size(12.0).color(pal.text_muted));
+            },
+        );
     } else {
         section_header(ui, "分析", pal);
-        setting_row(ui, "当前会话最近一轮 Token", "来自 ACP usage_update 实时统计", pal, |ui| {
-            ui.label(strong_text(snap.last_tokens.to_string(), 13.4, pal.text_emphasis));
-        });
-        setting_row(ui, "本地进程内存 (RSS)", "GUI + 后端实时内存占用", pal, |ui| {
-            ui.label(strong_text(format!("{:.1} MB", snap.rss_mb), 13.4, pal.text_emphasis));
-        });
-        setting_row(ui, "活动会话数量", "已索引至 ~/.claw/gui-sessions.json", pal, |ui| {
-            let n = snap.recent_sessions.len() + snap.pinned_sessions.len();
-            ui.label(strong_text(n.to_string(), 13.4, pal.text_emphasis));
-        });
+        setting_row(
+            ui,
+            "当前会话最近一轮 Token",
+            "来自 ACP usage_update 实时统计",
+            pal,
+            |ui| {
+                ui.label(strong_text(
+                    snap.last_tokens.to_string(),
+                    13.4,
+                    pal.text_emphasis,
+                ));
+            },
+        );
+        setting_row(
+            ui,
+            "本地进程内存 (RSS)",
+            "GUI + 后端实时内存占用",
+            pal,
+            |ui| {
+                ui.label(strong_text(
+                    format!("{:.1} MB", snap.rss_mb),
+                    13.4,
+                    pal.text_emphasis,
+                ));
+            },
+        );
+        setting_row(
+            ui,
+            "活动会话数量",
+            "已索引至 ~/.claw/gui-sessions.json",
+            pal,
+            |ui| {
+                let n = snap.recent_sessions.len() + snap.pinned_sessions.len();
+                ui.label(strong_text(n.to_string(), 13.4, pal.text_emphasis));
+            },
+        );
     }
 }
 
@@ -1545,27 +1737,41 @@ fn page_general(
 
     ui.add_space(20.0);
     section_header(ui, "常规", pal);
-    setting_row(ui, "项目外聊天文件夹", "选择项目外新建聊天的文件存储位置", pal, |ui| {
-        if soft_pill_button(ui, "更改", pal) {
-            st.show_non_project_edit = !st.show_non_project_edit;
-        }
-        ui.label(
-            RichText::new(shorten_middle(&st.prefs.non_project_folder, 26))
-                .size(12.0)
-                .color(pal.text_muted),
-        );
-    });
+    setting_row(
+        ui,
+        "项目外聊天文件夹",
+        "选择项目外新建聊天的文件存储位置",
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "更改", pal) {
+                st.show_non_project_edit = !st.show_non_project_edit;
+            }
+            ui.label(
+                RichText::new(shorten_middle(&st.prefs.non_project_folder, 26))
+                    .size(12.0)
+                    .color(pal.text_muted),
+            );
+        },
+    );
     if st.show_non_project_edit {
         ui.add_space(6.0);
         ui.horizontal(|ui| {
-            codex_input(ui, &mut st.prefs.non_project_folder, "~/Documents/Claw", 360.0, pal);
+            codex_input(
+                ui,
+                &mut st.prefs.non_project_folder,
+                "~/Documents/Claw",
+                360.0,
+                pal,
+            );
             if dark_pill_button(ui, "保存", pal) {
                 st.dirty = true;
                 st.show_non_project_edit = false;
                 actions.push(CodexSettingsAction::Toast("已更新项目外文件夹".to_owned()));
             }
             if pill_button(ui, "打开", pal) {
-                actions.push(CodexSettingsAction::RevealPath(st.prefs.non_project_folder.clone()));
+                actions.push(CodexSettingsAction::RevealPath(
+                    st.prefs.non_project_folder.clone(),
+                ));
             }
         });
         ui.add_space(6.0);
@@ -1603,15 +1809,35 @@ fn page_general(
     ) {
         st.dirty = true;
     }
-    if toggle_row(ui, "在菜单栏中显示", "关闭主窗口后，仍在 macOS 菜单栏中保留 Claw Code", &mut st.prefs.show_in_menubar, pal) {
+    if toggle_row(
+        ui,
+        "在菜单栏中显示",
+        "关闭主窗口后，仍在 macOS 菜单栏中保留 Claw Code",
+        &mut st.prefs.show_in_menubar,
+        pal,
+    ) {
         st.dirty = true;
     }
-    if toggle_row(ui, "默认使用完整视图", "右侧工作台默认以更宽的完整视图展开", &mut st.prefs.default_full_view, pal) {
+    if toggle_row(
+        ui,
+        "默认使用完整视图",
+        "右侧工作台默认以更宽的完整视图展开",
+        &mut st.prefs.default_full_view,
+        pal,
+    ) {
         st.dirty = true;
     }
-    if toggle_row(ui, "运行时防止系统休眠", "开启后启动 caffeinate -i 保持系统唤醒", &mut st.prefs.prevent_sleep, pal) {
+    if toggle_row(
+        ui,
+        "运行时防止系统休眠",
+        "开启后启动 caffeinate -i 保持系统唤醒",
+        &mut st.prefs.prevent_sleep,
+        pal,
+    ) {
         st.dirty = true;
-        actions.push(CodexSettingsAction::TogglePreventSleep(st.prefs.prevent_sleep));
+        actions.push(CodexSettingsAction::TogglePreventSleep(
+            st.prefs.prevent_sleep,
+        ));
     }
     if dropdown_row(
         ui,
@@ -1624,7 +1850,13 @@ fn page_general(
     ) {
         st.dirty = true;
     }
-    if toggle_row(ui, "压缩本地保存的聊天历史记录", "减少 ~/.claw/sessions 占用的磁盘空间", &mut st.prefs.compress_local_history, pal) {
+    if toggle_row(
+        ui,
+        "压缩本地保存的聊天历史记录",
+        "减少 ~/.claw/sessions 占用的磁盘空间",
+        &mut st.prefs.compress_local_history,
+        pal,
+    ) {
         st.dirty = true;
     }
     if dropdown_row(
@@ -1638,24 +1870,54 @@ fn page_general(
     ) {
         st.dirty = true;
     }
-    setting_row(ui, "开源许可证", "查看 Claw Code 与依赖库的开源许可信息", pal, |ui| {
-        if soft_pill_button(ui, "查看", pal) {
-            st.show_license_modal = true;
-        }
-    });
-    if toggle_row(ui, "插件", "在侧边栏与应用内启用本地插件与技能", &mut st.prefs.plugins_enabled, pal) {
+    setting_row(
+        ui,
+        "开源许可证",
+        "查看 Claw Code 与依赖库的开源许可信息",
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "查看", pal) {
+                st.show_license_modal = true;
+            }
+        },
+    );
+    if toggle_row(
+        ui,
+        "插件",
+        "在侧边栏与应用内启用本地插件与技能",
+        &mut st.prefs.plugins_enabled,
+        pal,
+    ) {
         st.dirty = true;
     }
-    if toggle_row(ui, "在空闲时更新应用", "应用空闲时后台检查更新", &mut st.prefs.update_on_idle, pal) {
+    if toggle_row(
+        ui,
+        "在空闲时更新应用",
+        "应用空闲时后台检查更新",
+        &mut st.prefs.update_on_idle,
+        pal,
+    ) {
         st.dirty = true;
     }
 
     ui.add_space(20.0);
     section_header(ui, "编辑器", pal);
-    if toggle_row(ui, "纯文本编辑器", "禁用输入框内的富文本语法高亮", &mut st.prefs.plain_text_editor, pal) {
+    if toggle_row(
+        ui,
+        "纯文本编辑器",
+        "禁用输入框内的富文本语法高亮",
+        &mut st.prefs.plain_text_editor,
+        pal,
+    ) {
         st.dirty = true;
     }
-    if toggle_row(ui, "显示上下文使用情况", "在输入框底栏显示上下文窗口圆环（实时生效）", &mut st.prefs.show_context_usage, pal) {
+    if toggle_row(
+        ui,
+        "显示上下文使用情况",
+        "在输入框底栏显示上下文窗口圆环（实时生效）",
+        &mut st.prefs.show_context_usage,
+        pal,
+    ) {
         st.dirty = true;
     }
     if dropdown_row(
@@ -1669,18 +1931,36 @@ fn page_general(
     ) {
         st.dirty = true;
     }
-    setting_row(ui, "后续消息处理方式", "任务运行期间提交的新消息的处理策略", pal, |ui| {
-        if soft_segmented(ui, &mut st.prefs.followup_mode, &["排队", "引导"], pal) {
-            st.dirty = true;
-        }
-    });
+    setting_row(
+        ui,
+        "后续消息处理方式",
+        "任务运行期间提交的新消息的处理策略",
+        pal,
+        |ui| {
+            if soft_segmented(ui, &mut st.prefs.followup_mode, &["排队", "引导"], pal) {
+                st.dirty = true;
+            }
+        },
+    );
 
     ui.add_space(20.0);
     section_header(ui, "趣味实验", pal);
-    if toggle_row(ui, "彩纸礼炮", "完成重要任务时播放庆祝效果", &mut st.prefs.confetti, pal) {
+    if toggle_row(
+        ui,
+        "彩纸礼炮",
+        "完成重要任务时播放庆祝效果",
+        &mut st.prefs.confetti,
+        pal,
+    ) {
         st.dirty = true;
     }
-    if toggle_row(ui, "音频可视化", "语音播放期间显示波形动效", &mut st.prefs.audio_viz, pal) {
+    if toggle_row(
+        ui,
+        "音频可视化",
+        "语音播放期间显示波形动效",
+        &mut st.prefs.audio_viz,
+        pal,
+    ) {
         st.dirty = true;
     }
 }
@@ -1692,25 +1972,36 @@ fn page_appearance(
     pal: &Palette,
     actions: &mut Vec<CodexSettingsAction>,
 ) {
-    page_header(ui, "外观", "选择应用中显示的颜色和字体（实时作用于当前 Claw Code 窗口）", pal);
+    page_header(
+        ui,
+        "外观",
+        "选择应用中显示的颜色和字体（实时作用于当前 Claw Code 窗口）",
+        pal,
+    );
     section_header(ui, "视觉风格", pal);
-    setting_row(ui, "颜色模式", "使用浅色或深色模式，或跟随系统设置", pal, |ui| {
-        let mut mode = match snap.prefs.theme_variant.as_str() {
-            "dark" => "深色".to_owned(),
-            "light" => "浅色".to_owned(),
-            _ => "系统".to_owned(),
-        };
-        if soft_segmented(ui, &mut mode, &["系统", "浅色", "深色"], pal) {
-            let variant = match mode.as_str() {
-                "深色" => "dark",
-                _ => "light",
+    setting_row(
+        ui,
+        "颜色模式",
+        "使用浅色或深色模式，或跟随系统设置",
+        pal,
+        |ui| {
+            let mut mode = match snap.prefs.theme_variant.as_str() {
+                "dark" => "深色".to_owned(),
+                "light" => "浅色".to_owned(),
+                _ => "系统".to_owned(),
             };
-            actions.push(CodexSettingsAction::SetTheme {
-                preset: snap.prefs.theme.clone(),
-                variant: variant.to_owned(),
-            });
-        }
-    });
+            if soft_segmented(ui, &mut mode, &["系统", "浅色", "深色"], pal) {
+                let variant = match mode.as_str() {
+                    "深色" => "dark",
+                    _ => "light",
+                };
+                actions.push(CodexSettingsAction::SetTheme {
+                    preset: snap.prefs.theme.clone(),
+                    variant: variant.to_owned(),
+                });
+            }
+        },
+    );
     if dropdown_row(
         ui,
         "app-contrast",
@@ -1725,9 +2016,14 @@ fn page_appearance(
 
     ui.add_space(20.0);
     section_header(ui, "主题", pal);
-    setting_row(ui, "主题预设（29 套）", "先选择一个预设，再调整其颜色和字体", pal, |ui| {
-        if soft_pill_button(ui, "复制主题", pal) {
-            actions.push(CodexSettingsAction::CopyText(
+    setting_row(
+        ui,
+        "主题预设（29 套）",
+        "先选择一个预设，再调整其颜色和字体",
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "复制主题", pal) {
+                actions.push(CodexSettingsAction::CopyText(
                 format!(
                     "{{\"theme\":\"{}\",\"variant\":\"{}\",\"accent\":\"{}\",\"bg\":\"{}\",\"fg\":\"{}\"}}",
                     snap.prefs.theme, snap.prefs.theme_variant, snap.prefs.accent,
@@ -1735,113 +2031,183 @@ fn page_appearance(
                 ),
                 "已复制当前主题 JSON".to_owned(),
             ));
-        }
-        let mut cur_label = THEMES
-            .iter()
-            .find(|t| t.id == snap.prefs.theme)
-            .map_or("Claw", |t| t.label)
-            .to_owned();
-        styled_combobox(ui, pal, |ui| {
-            egui::ComboBox::from_id_salt("app-theme-preset")
-                .selected_text(RichText::new(&cur_label).size(12.4).color(pal.text_emphasis))
-                .show_ui(ui, |ui| {
-                    for th in THEMES {
-                        if ui.selectable_label(cur_label == th.label, th.label).clicked() {
-                            cur_label = th.label.to_owned();
-                            actions.push(CodexSettingsAction::SetTheme {
-                                preset: th.id.to_owned(),
-                                variant: snap.prefs.theme_variant.clone(),
-                            });
+            }
+            let mut cur_label = THEMES
+                .iter()
+                .find(|t| t.id == snap.prefs.theme)
+                .map_or("Claw", |t| t.label)
+                .to_owned();
+            styled_combobox(ui, pal, |ui| {
+                egui::ComboBox::from_id_salt("app-theme-preset")
+                    .selected_text(
+                        RichText::new(&cur_label)
+                            .size(12.4)
+                            .color(pal.text_emphasis),
+                    )
+                    .show_ui(ui, |ui| {
+                        for th in THEMES {
+                            if ui
+                                .selectable_label(cur_label == th.label, th.label)
+                                .clicked()
+                            {
+                                cur_label = th.label.to_owned();
+                                actions.push(CodexSettingsAction::SetTheme {
+                                    preset: th.id.to_owned(),
+                                    variant: snap.prefs.theme_variant.clone(),
+                                });
+                            }
                         }
-                    }
-                });
-        });
-    });
+                    });
+            });
+        },
+    );
     if dropdown_row(
         ui,
         "app-code-theme",
         "代码主题",
         "设置代码块语法高亮主题",
         &mut st.prefs.code_theme,
-        &["Claw", "GitHub", "One Dark", "Catppuccin", "Dracula", "Nord"],
+        &[
+            "Claw",
+            "GitHub",
+            "One Dark",
+            "Catppuccin",
+            "Dracula",
+            "Nord",
+        ],
         pal,
     ) {
         st.dirty = true;
     }
-    setting_row(ui, "强调色", "设置高亮显示和选中控件的颜色（11 种实时生效）", pal, |ui| {
-        let count = ACCENT_COLORS.len() as f32;
-        let w = count * 20.0 + (count - 1.0) * 3.0;
-        ui.allocate_ui_with_layout(
-            Vec2::new(w, 22.0),
-            Layout::left_to_right(Align::Center),
-            |ui| {
-                ui.spacing_mut().item_spacing.x = 3.0;
-                for ac in ACCENT_COLORS {
-                    let c = accent_color(ac, pal.is_dark());
-                    let (dr, resp) = ui.allocate_exact_size(Vec2::splat(20.0), Sense::click());
-                    ui.painter().circle_filled(dr.center(), 7.5, c);
-                    if snap.prefs.accent == ac {
-                        ui.painter()
-                            .circle_stroke(dr.center(), 9.5, Stroke::new(1.6, pal.text_emphasis));
+    setting_row(
+        ui,
+        "强调色",
+        "设置高亮显示和选中控件的颜色（11 种实时生效）",
+        pal,
+        |ui| {
+            let count = ACCENT_COLORS.len() as f32;
+            let w = count * 20.0 + (count - 1.0) * 3.0;
+            ui.allocate_ui_with_layout(
+                Vec2::new(w, 22.0),
+                Layout::left_to_right(Align::Center),
+                |ui| {
+                    ui.spacing_mut().item_spacing.x = 3.0;
+                    for ac in ACCENT_COLORS {
+                        let c = accent_color(ac, pal.is_dark());
+                        let (dr, resp) = ui.allocate_exact_size(Vec2::splat(20.0), Sense::click());
+                        ui.painter().circle_filled(dr.center(), 7.5, c);
+                        if snap.prefs.accent == ac {
+                            ui.painter().circle_stroke(
+                                dr.center(),
+                                9.5,
+                                Stroke::new(1.6, pal.text_emphasis),
+                            );
+                        }
+                        if resp.on_hover_text(ac).clicked() {
+                            actions.push(CodexSettingsAction::SetAccent(ac.to_owned()));
+                        }
                     }
-                    if resp.on_hover_text(ac).clicked() {
-                        actions.push(CodexSettingsAction::SetAccent(ac.to_owned()));
-                    }
-                }
-            },
-        );
-    });
-    setting_row(ui, "背景", "自定义应用内容背景色 Hex（留空则跟随预设）", pal, |ui| {
-        if codex_input(ui, &mut st.prefs.custom_bg_hex, "#FFFFFF", 104.0, pal) {
-            st.dirty = true;
-        }
-        if let Some((r, g, b)) = crate::codex_settings_data::parse_hex_rgb(&st.prefs.custom_bg_hex) {
-            let (sw, _) = ui.allocate_exact_size(Vec2::splat(20.0), Sense::hover());
-            ui.painter().rect_filled(sw, CornerRadius::same(5), Color32::from_rgb(r, g, b));
-            ui.painter().rect_stroke(sw, CornerRadius::same(5), Stroke::new(1.0, pal.border_strong), egui::StrokeKind::Inside);
-        }
-    });
-    setting_row(ui, "前景", "自定义主要文本颜色 Hex（留空则跟随预设）", pal, |ui| {
-        if codex_input(ui, &mut st.prefs.custom_fg_hex, "#1A1C1F", 104.0, pal) {
-            st.dirty = true;
-        }
-        if let Some((r, g, b)) = crate::codex_settings_data::parse_hex_rgb(&st.prefs.custom_fg_hex) {
-            let (sw, _) = ui.allocate_exact_size(Vec2::splat(20.0), Sense::hover());
-            ui.painter().rect_filled(sw, CornerRadius::same(5), Color32::from_rgb(r, g, b));
-            ui.painter().rect_stroke(sw, CornerRadius::same(5), Stroke::new(1.0, pal.border_strong), egui::StrokeKind::Inside);
-        }
-    });
-    setting_row(ui, "字体", "设置正文字号（SF Pro + PingFang SC 实时生效）", pal, |ui| {
-        if soft_pill_button(ui, "高级", pal) {
-            st.show_adv_appearance = !st.show_adv_appearance;
-        }
-        let mut fs = snap.prefs.font_size as f32;
-        ui.allocate_ui_with_layout(
-            Vec2::new(180.0, 24.0),
-            Layout::left_to_right(Align::Center),
-            |ui| {
-                ui.spacing_mut().slider_width = 116.0;
-                if ui
-                    .add(egui::Slider::new(&mut fs, 11.0..=18.0).step_by(0.5))
-                    .changed()
-                {
-                    actions.push(CodexSettingsAction::SetFontSize(fs));
-                }
-            },
-        );
-    });
-    if st.show_adv_appearance {
-        let mut anim = snap.prefs.enable_animations;
-        if toggle_row(ui, "启用微交互动画", "侧边栏滑入、工作台展开与平滑阻尼过渡", &mut anim, pal) {
-            actions.push(CodexSettingsAction::ToggleAnimations(anim));
-        }
-        setting_row(ui, "恢复默认配色", "清空自定义背景与前景 Hex 覆盖", pal, |ui| {
-            if pill_button(ui, "恢复预设", pal) {
-                st.prefs.custom_bg_hex.clear();
-                st.prefs.custom_fg_hex.clear();
+                },
+            );
+        },
+    );
+    setting_row(
+        ui,
+        "背景",
+        "自定义应用内容背景色 Hex（留空则跟随预设）",
+        pal,
+        |ui| {
+            if codex_input(ui, &mut st.prefs.custom_bg_hex, "#FFFFFF", 104.0, pal) {
                 st.dirty = true;
             }
-        });
+            if let Some((r, g, b)) =
+                crate::codex_settings_data::parse_hex_rgb(&st.prefs.custom_bg_hex)
+            {
+                let (sw, _) = ui.allocate_exact_size(Vec2::splat(20.0), Sense::hover());
+                ui.painter()
+                    .rect_filled(sw, CornerRadius::same(5), Color32::from_rgb(r, g, b));
+                ui.painter().rect_stroke(
+                    sw,
+                    CornerRadius::same(5),
+                    Stroke::new(1.0, pal.border_strong),
+                    egui::StrokeKind::Inside,
+                );
+            }
+        },
+    );
+    setting_row(
+        ui,
+        "前景",
+        "自定义主要文本颜色 Hex（留空则跟随预设）",
+        pal,
+        |ui| {
+            if codex_input(ui, &mut st.prefs.custom_fg_hex, "#1A1C1F", 104.0, pal) {
+                st.dirty = true;
+            }
+            if let Some((r, g, b)) =
+                crate::codex_settings_data::parse_hex_rgb(&st.prefs.custom_fg_hex)
+            {
+                let (sw, _) = ui.allocate_exact_size(Vec2::splat(20.0), Sense::hover());
+                ui.painter()
+                    .rect_filled(sw, CornerRadius::same(5), Color32::from_rgb(r, g, b));
+                ui.painter().rect_stroke(
+                    sw,
+                    CornerRadius::same(5),
+                    Stroke::new(1.0, pal.border_strong),
+                    egui::StrokeKind::Inside,
+                );
+            }
+        },
+    );
+    setting_row(
+        ui,
+        "字体",
+        "设置正文字号（SF Pro + PingFang SC 实时生效）",
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "高级", pal) {
+                st.show_adv_appearance = !st.show_adv_appearance;
+            }
+            let mut fs = snap.prefs.font_size as f32;
+            ui.allocate_ui_with_layout(
+                Vec2::new(180.0, 24.0),
+                Layout::left_to_right(Align::Center),
+                |ui| {
+                    ui.spacing_mut().slider_width = 116.0;
+                    if ui
+                        .add(egui::Slider::new(&mut fs, 11.0..=18.0).step_by(0.5))
+                        .changed()
+                    {
+                        actions.push(CodexSettingsAction::SetFontSize(fs));
+                    }
+                },
+            );
+        },
+    );
+    if st.show_adv_appearance {
+        let mut anim = snap.prefs.enable_animations;
+        if toggle_row(
+            ui,
+            "启用微交互动画",
+            "侧边栏滑入、工作台展开与平滑阻尼过渡",
+            &mut anim,
+            pal,
+        ) {
+            actions.push(CodexSettingsAction::ToggleAnimations(anim));
+        }
+        setting_row(
+            ui,
+            "恢复默认配色",
+            "清空自定义背景与前景 Hex 覆盖",
+            pal,
+            |ui| {
+                if pill_button(ui, "恢复预设", pal) {
+                    st.prefs.custom_bg_hex.clear();
+                    st.prefs.custom_fg_hex.clear();
+                    st.dirty = true;
+                }
+            },
+        );
     }
 }
 
@@ -1859,13 +2225,31 @@ fn page_notifications(ui: &mut Ui, st: &mut CodexSettingsState, pal: &Palette) {
     ) {
         st.dirty = true;
     }
-    if toggle_row(ui, "启用权限通知", "当对话串需要你批准时显示提醒", &mut st.prefs.perm_notif, pal) {
+    if toggle_row(
+        ui,
+        "启用权限通知",
+        "当对话串需要你批准时显示提醒",
+        &mut st.prefs.perm_notif,
+        pal,
+    ) {
         st.dirty = true;
     }
-    if toggle_row(ui, "启用问题通知", "当对话串中有人提问时显示提醒", &mut st.prefs.question_notif, pal) {
+    if toggle_row(
+        ui,
+        "启用问题通知",
+        "当对话串中有人提问时显示提醒",
+        &mut st.prefs.question_notif,
+        pal,
+    ) {
         st.dirty = true;
     }
-    if toggle_row(ui, "启用快捷助手通知", "当快捷助手需要你提供意见时显示提醒", &mut st.prefs.dot_notif, pal) {
+    if toggle_row(
+        ui,
+        "启用快捷助手通知",
+        "当快捷助手需要你提供意见时显示提醒",
+        &mut st.prefs.dot_notif,
+        pal,
+    ) {
         st.dirty = true;
     }
     if dropdown_row(
@@ -1884,16 +2268,66 @@ fn page_notifications(ui: &mut Ui, st: &mut CodexSettingsState, pal: &Palette) {
     section_header(ui, "Claw Code 通知", pal);
     let ch_opts = &["推送", "电子邮件", "推送, 电子邮件", "关闭"];
     let rows: [(&str, &str, &str, &mut String); 10] = [
-        ("n-claw", "Claw Code", "接收有关编码任务的通知。", &mut st.prefs.channel_codex),
-        ("n-tips", "个性化提示", "根据你的对话获取实用推荐。", &mut st.prefs.channel_tips),
-        ("n-tasks", "任务", "当你创建的定时任务有更新时收到通知。", &mut st.prefs.channel_tasks),
-        ("n-usage", "使用情况", "在功能额度重置时收到通知。", &mut st.prefs.channel_usage),
-        ("n-health", "健康", "当健康报告数据准备就绪时收到通知。", &mut st.prefs.channel_health),
-        ("n-replies", "回复", "在回复研究等耗时请求时收到通知。", &mut st.prefs.channel_replies),
-        ("n-group", "群聊", "群聊有新消息时收到通知。", &mut st.prefs.channel_group),
-        ("n-mkt", "更新公告", "了解新工具和功能动态。", &mut st.prefs.channel_marketing),
-        ("n-lib", "资料库", "接收共享文件、文件夹及访问请求通知。", &mut st.prefs.channel_library),
-        ("n-proj", "项目", "收到加入共享项目邀请时通知。", &mut st.prefs.channel_projects),
+        (
+            "n-claw",
+            "Claw Code",
+            "接收有关编码任务的通知。",
+            &mut st.prefs.channel_codex,
+        ),
+        (
+            "n-tips",
+            "个性化提示",
+            "根据你的对话获取实用推荐。",
+            &mut st.prefs.channel_tips,
+        ),
+        (
+            "n-tasks",
+            "任务",
+            "当你创建的定时任务有更新时收到通知。",
+            &mut st.prefs.channel_tasks,
+        ),
+        (
+            "n-usage",
+            "使用情况",
+            "在功能额度重置时收到通知。",
+            &mut st.prefs.channel_usage,
+        ),
+        (
+            "n-health",
+            "健康",
+            "当健康报告数据准备就绪时收到通知。",
+            &mut st.prefs.channel_health,
+        ),
+        (
+            "n-replies",
+            "回复",
+            "在回复研究等耗时请求时收到通知。",
+            &mut st.prefs.channel_replies,
+        ),
+        (
+            "n-group",
+            "群聊",
+            "群聊有新消息时收到通知。",
+            &mut st.prefs.channel_group,
+        ),
+        (
+            "n-mkt",
+            "更新公告",
+            "了解新工具和功能动态。",
+            &mut st.prefs.channel_marketing,
+        ),
+        (
+            "n-lib",
+            "资料库",
+            "接收共享文件、文件夹及访问请求通知。",
+            &mut st.prefs.channel_library,
+        ),
+        (
+            "n-proj",
+            "项目",
+            "收到加入共享项目邀请时通知。",
+            &mut st.prefs.channel_projects,
+        ),
     ];
     for (id, title, desc, val) in rows {
         if dropdown_row(ui, id, title, desc, val, ch_opts, pal) {
@@ -1904,35 +2338,85 @@ fn page_notifications(ui: &mut Ui, st: &mut CodexSettingsState, pal: &Palette) {
 
 fn page_voice(ui: &mut Ui, st: &mut CodexSettingsState, pal: &Palette) {
     page_header(ui, "语音", "设置语音聊天和听写", pal);
-    local_note(ui, "claw-code 当前以文本/CLI 交互为主，以下参数持久化保存于本地供语音插件调用。", pal);
+    local_note(
+        ui,
+        "claw-code 当前以文本/CLI 交互为主，以下参数持久化保存于本地供语音插件调用。",
+        pal,
+    );
     section_header(ui, "常规", pal);
-    if dropdown_row(ui, "voice-mic", "麦克风", "用于语音聊天和听写", &mut st.prefs.voice_mic, &["系统默认", "内置麦克风 (Built-in)", "外接麦克风"], pal) {
+    if dropdown_row(
+        ui,
+        "voice-mic",
+        "麦克风",
+        "用于语音聊天和听写",
+        &mut st.prefs.voice_mic,
+        &["系统默认", "内置麦克风 (Built-in)", "外接麦克风"],
+        pal,
+    ) {
         st.dirty = true;
     }
-    if dropdown_row(ui, "voice-lang", "语言", "选择说话语言或自动检测", &mut st.prefs.voice_lang, &["自动检测", "简体中文", "English", "日本語"], pal) {
+    if dropdown_row(
+        ui,
+        "voice-lang",
+        "语言",
+        "选择说话语言或自动检测",
+        &mut st.prefs.voice_lang,
+        &["自动检测", "简体中文", "English", "日本語"],
+        pal,
+    ) {
         st.dirty = true;
     }
     ui.add_space(20.0);
     section_header(ui, "听写", pal);
-    setting_row(ui, "应用内语音输入", "按下即可开始或停止语音输入消息", pal, |ui| {
-        keycap_chip(ui, &st.prefs.voice_in_app_hotkey, pal);
-    });
-    setting_row(ui, "全局听写", "按住即可在任意应用中使用语音输入", pal, |ui| {
-        if soft_pill_button(ui, "设置快捷键", pal) {
-            st.tab = CodexSettingsTab::Shortcuts;
-            st.shortcut_cat = "语音".to_owned();
-        }
-    });
-    setting_row(ui, "单击快捷键", "轻点一次开始，再轻点一次停止", pal, |ui| {
-        if soft_pill_button(ui, "设置快捷键", pal) {
-            st.tab = CodexSettingsTab::Shortcuts;
-            st.shortcut_cat = "语音".to_owned();
-        }
-    });
-    if toggle_row(ui, "始终显示实时转录文本", "", &mut st.prefs.voice_live_transcript, pal) {
+    setting_row(
+        ui,
+        "应用内语音输入",
+        "按下即可开始或停止语音输入消息",
+        pal,
+        |ui| {
+            keycap_chip(ui, &st.prefs.voice_in_app_hotkey, pal);
+        },
+    );
+    setting_row(
+        ui,
+        "全局听写",
+        "按住即可在任意应用中使用语音输入",
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "设置快捷键", pal) {
+                st.tab = CodexSettingsTab::Shortcuts;
+                st.shortcut_cat = "语音".to_owned();
+            }
+        },
+    );
+    setting_row(
+        ui,
+        "单击快捷键",
+        "轻点一次开始，再轻点一次停止",
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "设置快捷键", pal) {
+                st.tab = CodexSettingsTab::Shortcuts;
+                st.shortcut_cat = "语音".to_owned();
+            }
+        },
+    );
+    if toggle_row(
+        ui,
+        "始终显示实时转录文本",
+        "",
+        &mut st.prefs.voice_live_transcript,
+        pal,
+    ) {
         st.dirty = true;
     }
-    if toggle_row(ui, "语音输入时暂停播放", "输入时暂停媒体播放", &mut st.prefs.voice_pause_media, pal) {
+    if toggle_row(
+        ui,
+        "语音输入时暂停播放",
+        "输入时暂停媒体播放",
+        &mut st.prefs.voice_pause_media,
+        pal,
+    ) {
         st.dirty = true;
     }
     ui.add_space(20.0);
@@ -1940,11 +2424,25 @@ fn page_voice(ui: &mut Ui, st: &mut CodexSettingsState, pal: &Palette) {
     ui.add_space(10.0);
     ui.label(RichText::new("暂无录音").size(12.6).color(pal.text_muted));
     ui.add_space(14.0);
-    setting_row(ui, "语音词典", "听写应优先识别的专业术语或短语", pal, |ui| {
-        if soft_pill_button(ui, if st.show_dict_editor { "收起" } else { "管理" }, pal) {
-            st.show_dict_editor = !st.show_dict_editor;
-        }
-    });
+    setting_row(
+        ui,
+        "语音词典",
+        "听写应优先识别的专业术语或短语",
+        pal,
+        |ui| {
+            if soft_pill_button(
+                ui,
+                if st.show_dict_editor {
+                    "收起"
+                } else {
+                    "管理"
+                },
+                pal,
+            ) {
+                st.show_dict_editor = !st.show_dict_editor;
+            }
+        },
+    );
     if st.show_dict_editor {
         ui.add_space(8.0);
         ui.horizontal(|ui| {
@@ -1983,13 +2481,27 @@ fn page_config(
     actions: &mut Vec<CodexSettingsAction>,
 ) {
     // 1:1 with `11_config.png`: `本地 | 云端` right-aligned on the page title row!
-    page_header_with_right(ui, "配置", "所选计算机上运行的任务的默认设置", pal, |ui| {
-        if soft_segmented(ui, &mut st.prefs.config_scope_tab, &["本地", "云端"], pal) {
-            st.dirty = true;
-        }
-    });
+    page_header_with_right(
+        ui,
+        "配置",
+        "所选计算机上运行的任务的默认设置",
+        pal,
+        |ui| {
+            if soft_segmented(ui, &mut st.prefs.config_scope_tab, &["本地", "云端"], pal) {
+                st.dirty = true;
+            }
+        },
+    );
     section_header(ui, "智能体配置", pal);
-    if dropdown_row(ui, "cfg-scope", "配置范围", "", &mut st.prefs.config_file_scope, &["用户配置", "当前项目配置"], pal) {
+    if dropdown_row(
+        ui,
+        "cfg-scope",
+        "配置范围",
+        "",
+        &mut st.prefs.config_file_scope,
+        &["用户配置", "当前项目配置"],
+        pal,
+    ) {
         st.dirty = true;
     }
     let cfg_path = if st.prefs.config_file_scope == "用户配置" {
@@ -2007,7 +2519,9 @@ fn page_config(
                 if !cfg_path.exists() {
                     let _ = save_json_object(&cfg_path, &serde_json::Map::new());
                 }
-                actions.push(CodexSettingsAction::OpenFile(cfg_path.display().to_string()));
+                actions.push(CodexSettingsAction::OpenFile(
+                    cfg_path.display().to_string(),
+                ));
             }
         },
     );
@@ -2020,92 +2534,228 @@ fn page_config(
 
     ui.add_space(20.0);
     section_header(ui, "智能体默认设置", pal);
-    if dropdown_row(ui, "cfg-approval", "批准策略", "选择 Claw Code 何时请求批准", &mut st.prefs.approval_policy, &["按需请求审批", "从不请求审批", "始终询问"], pal) {
+    if dropdown_row(
+        ui,
+        "cfg-approval",
+        "批准策略",
+        "选择 Claw Code 何时请求批准",
+        &mut st.prefs.approval_policy,
+        &["按需请求审批", "从不请求审批", "始终询问"],
+        pal,
+    ) {
         st.dirty = true;
-        write_cfg("approvalPolicy", Value::String(st.prefs.approval_policy.clone()));
-        let mode = if st.prefs.approval_policy == "从不请求审批" { "unrestricted" } else { "default" };
+        write_cfg(
+            "approvalPolicy",
+            Value::String(st.prefs.approval_policy.clone()),
+        );
+        let mode = if st.prefs.approval_policy == "从不请求审批" {
+            "unrestricted"
+        } else {
+            "default"
+        };
         actions.push(CodexSettingsAction::SetMode(mode.to_owned()));
     }
-    let mut sb_label = if snap.prefs.sandbox { "沙盒受限 (--sandbox)".to_owned() } else { "完整访问权限".to_owned() };
-    if dropdown_row(ui, "cfg-sandbox", "沙盒设置", "选择运行命令时的权限范围（直连 Claw Code --sandbox）", &mut sb_label, &["完整访问权限", "沙盒受限 (--sandbox)"], pal) {
+    let mut sb_label = if snap.prefs.sandbox {
+        "沙盒受限 (--sandbox)".to_owned()
+    } else {
+        "完整访问权限".to_owned()
+    };
+    if dropdown_row(
+        ui,
+        "cfg-sandbox",
+        "沙盒设置",
+        "选择运行命令时的权限范围（直连 Claw Code --sandbox）",
+        &mut sb_label,
+        &["完整访问权限", "沙盒受限 (--sandbox)"],
+        pal,
+    ) {
         let on = sb_label.starts_with("沙盒");
         write_cfg("sandbox", Value::Bool(on));
         actions.push(CodexSettingsAction::ToggleSandbox(on));
     }
-    if dropdown_row(ui, "cfg-search", "网页搜索", "选择访问网络的方式", &mut st.prefs.web_search_mode, &["关闭", "实时", "缓存优先"], pal) {
+    if dropdown_row(
+        ui,
+        "cfg-search",
+        "网页搜索",
+        "选择访问网络的方式",
+        &mut st.prefs.web_search_mode,
+        &["关闭", "实时", "缓存优先"],
+        pal,
+    ) {
         st.dirty = true;
         write_cfg("webSearch", Value::String(st.prefs.web_search_mode.clone()));
     }
-    if dropdown_row(ui, "cfg-verb", "输出详细程度", "选择回复包含细节的详细程度", &mut st.prefs.verbosity_mode, &["模型默认", "精简", "详细"], pal) {
+    if dropdown_row(
+        ui,
+        "cfg-verb",
+        "输出详细程度",
+        "选择回复包含细节的详细程度",
+        &mut st.prefs.verbosity_mode,
+        &["模型默认", "精简", "详细"],
+        pal,
+    ) {
         st.dirty = true;
         write_cfg("verbosity", Value::String(st.prefs.verbosity_mode.clone()));
     }
-    if dropdown_row(ui, "cfg-rs", "推理摘要", "选择总结推理过程的方式", &mut st.prefs.reasoning_summary, &["自动", "简洁", "关闭"], pal) {
+    if dropdown_row(
+        ui,
+        "cfg-rs",
+        "推理摘要",
+        "选择总结推理过程的方式",
+        &mut st.prefs.reasoning_summary,
+        &["自动", "简洁", "关闭"],
+        pal,
+    ) {
         st.dirty = true;
-        write_cfg("reasoningSummary", Value::String(st.prefs.reasoning_summary.clone()));
+        write_cfg(
+            "reasoningSummary",
+            Value::String(st.prefs.reasoning_summary.clone()),
+        );
     }
 
     ui.add_space(20.0);
     section_header(ui, "工作空间工具", pal);
-    if toggle_row(ui, "工具", "允许使用本地 Node.js 和 Python 工作空间工具", &mut st.prefs.workspace_tools_enabled, pal) {
+    if toggle_row(
+        ui,
+        "工具",
+        "允许使用本地 Node.js 和 Python 工作空间工具",
+        &mut st.prefs.workspace_tools_enabled,
+        pal,
+    ) {
         st.dirty = true;
-        write_cfg("workspaceTools", Value::Bool(st.prefs.workspace_tools_enabled));
+        write_cfg(
+            "workspaceTools",
+            Value::Bool(st.prefs.workspace_tools_enabled),
+        );
     }
-    setting_row(ui, "检查工具", "检测本机 git / rg / node / python3 与 CLI 状态", pal, |ui| {
-        if soft_pill_button(ui, "诊断", pal) {
-            let has = |bin: &str| {
-                std::process::Command::new("/usr/bin/which")
-                    .arg(bin)
-                    .output()
-                    .ok()
-                    .is_some_and(|o| o.status.success())
-            };
-            actions.push(CodexSettingsAction::Toast(format!(
-                "Claw {} · git={} rg={} node={} py3={}",
-                snap.server_version,
-                if has("git") { "OK" } else { "-" },
-                if has("rg") { "OK" } else { "-" },
-                if has("node") { "OK" } else { "-" },
-                if has("python3") { "OK" } else { "-" },
-            )));
-        }
-    });
-    setting_row(ui, "重新安装工具", &format!("当前版本：{}", snap.server_version), pal, |ui| {
-        if soft_pill_button(ui, "重新安装", pal) {
-            actions.push(CodexSettingsAction::Toast("请运行 gui/scripts/bundle-macos.sh 重新打包".to_owned()));
-        }
-    });
+    setting_row(
+        ui,
+        "检查工具",
+        "检测本机 git / rg / node / python3 与 CLI 状态",
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "诊断", pal) {
+                let has = |bin: &str| {
+                    std::process::Command::new("/usr/bin/which")
+                        .arg(bin)
+                        .output()
+                        .ok()
+                        .is_some_and(|o| o.status.success())
+                };
+                actions.push(CodexSettingsAction::Toast(format!(
+                    "Claw {} · git={} rg={} node={} py3={}",
+                    snap.server_version,
+                    if has("git") { "OK" } else { "-" },
+                    if has("rg") { "OK" } else { "-" },
+                    if has("node") { "OK" } else { "-" },
+                    if has("python3") { "OK" } else { "-" },
+                )));
+            }
+        },
+    );
+    setting_row(
+        ui,
+        "重新安装工具",
+        &format!("当前版本：{}", snap.server_version),
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "重新安装", pal) {
+                actions.push(CodexSettingsAction::Toast(
+                    "请运行 gui/scripts/bundle-macos.sh 重新打包".to_owned(),
+                ));
+            }
+        },
+    );
 
     ui.add_space(22.0);
     section_header(ui, "高级策略与审批（config.toml 字段）", pal);
-    if dropdown_row(ui, "cfg-app-pol-raw", "审批策略枚举", "untrusted / on-request / on-failure / never", &mut st.prefs.approval_policy, &["untrusted", "on-request", "on-failure", "never", "按需请求审批", "从不请求审批", "始终询问"], pal) {
+    if dropdown_row(
+        ui,
+        "cfg-app-pol-raw",
+        "审批策略枚举",
+        "untrusted / on-request / on-failure / never",
+        &mut st.prefs.approval_policy,
+        &[
+            "untrusted",
+            "on-request",
+            "on-failure",
+            "never",
+            "按需请求审批",
+            "从不请求审批",
+            "始终询问",
+        ],
+        pal,
+    ) {
         st.dirty = true;
-        write_cfg("approval_policy", Value::String(st.prefs.approval_policy.clone()));
+        write_cfg(
+            "approval_policy",
+            Value::String(st.prefs.approval_policy.clone()),
+        );
     }
-    if dropdown_row(ui, "cfg-app-rev", "审批审核器 (approvals_reviewer)", "选择由用户、自动审查或 Guardian 子智能体审核", &mut st.prefs.ext.approvals_reviewer, &["user", "auto_review", "guardian_subagent"], pal) {
+    if dropdown_row(
+        ui,
+        "cfg-app-rev",
+        "审批审核器 (approvals_reviewer)",
+        "选择由用户、自动审查或 Guardian 子智能体审核",
+        &mut st.prefs.ext.approvals_reviewer,
+        &["user", "auto_review", "guardian_subagent"],
+        pal,
+    ) {
         st.dirty = true;
-        write_cfg("approvals_reviewer", Value::String(st.prefs.ext.approvals_reviewer.clone()));
+        write_cfg(
+            "approvals_reviewer",
+            Value::String(st.prefs.ext.approvals_reviewer.clone()),
+        );
     }
-    if dropdown_row(ui, "cfg-sb-mode", "沙盒模式 (sandbox_mode)", "read-only / workspace-write / danger-full-access", &mut st.prefs.ext.sandbox_mode, &["read-only", "workspace-write", "danger-full-access"], pal) {
+    if dropdown_row(
+        ui,
+        "cfg-sb-mode",
+        "沙盒模式 (sandbox_mode)",
+        "read-only / workspace-write / danger-full-access",
+        &mut st.prefs.ext.sandbox_mode,
+        &["read-only", "workspace-write", "danger-full-access"],
+        pal,
+    ) {
         st.dirty = true;
-        write_cfg("sandbox_mode", Value::String(st.prefs.ext.sandbox_mode.clone()));
+        write_cfg(
+            "sandbox_mode",
+            Value::String(st.prefs.ext.sandbox_mode.clone()),
+        );
         let mode = match st.prefs.ext.sandbox_mode.as_str() {
             "danger-full-access" => "unrestricted",
             _ => "default",
         };
         actions.push(CodexSettingsAction::SetMode(mode.to_owned()));
     }
-    if toggle_row(ui, "沙盒允许网络访问", "对应 sandbox_workspace_write.network_access", &mut st.prefs.ext.allow_network_access, pal) {
+    if toggle_row(
+        ui,
+        "沙盒允许网络访问",
+        "对应 sandbox_workspace_write.network_access",
+        &mut st.prefs.ext.allow_network_access,
+        pal,
+    ) {
         st.dirty = true;
     }
-    setting_row(ui, "可写根目录 (writable_roots)", "为 workspace-write 额外授权可写路径", pal, |ui| {
-        if soft_pill_button(ui, "管理权限配置", pal) {
-            st.tab = CodexSettingsTab::Permissions;
-        }
-    });
+    setting_row(
+        ui,
+        "可写根目录 (writable_roots)",
+        "为 workspace-write 额外授权可写路径",
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "管理权限配置", pal) {
+                st.tab = CodexSettingsTab::Permissions;
+            }
+        },
+    );
     ui.add_space(6.0);
     ui.horizontal(|ui| {
-        codex_input(ui, &mut st.new_writable_root, "添加可写目录绝对路径...", 320.0, pal);
+        codex_input(
+            ui,
+            &mut st.new_writable_root,
+            "添加可写目录绝对路径...",
+            320.0,
+            pal,
+        );
         if dark_pill_button(ui, "添加", pal) {
             let r = st.new_writable_root.trim().to_owned();
             if !r.is_empty() && !st.prefs.ext.writable_roots.contains(&r) {
@@ -2118,7 +2768,12 @@ fn page_config(
     let mut rm_wr = None;
     for (i, r) in st.prefs.ext.writable_roots.iter().enumerate() {
         ui.horizontal(|ui| {
-            ui.label(RichText::new(r).size(11.8).monospace().color(pal.text_secondary));
+            ui.label(
+                RichText::new(r)
+                    .size(11.8)
+                    .monospace()
+                    .color(pal.text_secondary),
+            );
             if ui.small_button("移除").clicked() {
                 rm_wr = Some(i);
             }
@@ -2131,80 +2786,253 @@ fn page_config(
 
     ui.add_space(20.0);
     section_header(ui, "模型、上下文与压缩", pal);
-    setting_row(ui, "审查模型 (review_model)", "代码审查默认使用的模型标识（留空跟随主模型）", pal, |ui| {
-        if codex_input(ui, &mut st.prefs.ext.review_model, "默认跟随主模型", 210.0, pal) {
-            st.dirty = true;
-        }
-    });
-    setting_row(ui, "上下文窗口上限 (model_context_window)", "触发压缩前允许的总 Token 上限", pal, |ui| {
-        if ui.add(egui::DragValue::new(&mut st.prefs.ext.model_context_window).range(8_000..=2_000_000).speed(4_000)).changed() {
-            st.dirty = true;
-        }
-    });
-    setting_row(ui, "自动压缩阈值 (auto_compact_token_limit)", "超过此阈值后自动压缩历史消息", pal, |ui| {
-        if ui.add(egui::DragValue::new(&mut st.prefs.ext.auto_compact_limit).range(4_000..=1_900_000).speed(4_000)).changed() {
-            st.dirty = true;
-        }
-    });
-    if dropdown_row(ui, "cfg-compact-scope", "自动压缩作用域", "model_auto_compact_token_limit_scope", &mut st.prefs.ext.auto_compact_scope, &["turn", "session"], pal) {
+    setting_row(
+        ui,
+        "审查模型 (review_model)",
+        "代码审查默认使用的模型标识（留空跟随主模型）",
+        pal,
+        |ui| {
+            if codex_input(
+                ui,
+                &mut st.prefs.ext.review_model,
+                "默认跟随主模型",
+                210.0,
+                pal,
+            ) {
+                st.dirty = true;
+            }
+        },
+    );
+    setting_row(
+        ui,
+        "上下文窗口上限 (model_context_window)",
+        "触发压缩前允许的总 Token 上限",
+        pal,
+        |ui| {
+            if ui
+                .add(
+                    egui::DragValue::new(&mut st.prefs.ext.model_context_window)
+                        .range(8_000..=2_000_000)
+                        .speed(4_000),
+                )
+                .changed()
+            {
+                st.dirty = true;
+            }
+        },
+    );
+    setting_row(
+        ui,
+        "自动压缩阈值 (auto_compact_token_limit)",
+        "超过此阈值后自动压缩历史消息",
+        pal,
+        |ui| {
+            if ui
+                .add(
+                    egui::DragValue::new(&mut st.prefs.ext.auto_compact_limit)
+                        .range(4_000..=1_900_000)
+                        .speed(4_000),
+                )
+                .changed()
+            {
+                st.dirty = true;
+            }
+        },
+    );
+    if dropdown_row(
+        ui,
+        "cfg-compact-scope",
+        "自动压缩作用域",
+        "model_auto_compact_token_limit_scope",
+        &mut st.prefs.ext.auto_compact_scope,
+        &["turn", "session"],
+        pal,
+    ) {
         st.dirty = true;
     }
-    setting_row(ui, "回合后压缩阈值百分比", "model_post_turn_compact_threshold_percent", pal, |ui| {
-        if ui.add(egui::DragValue::new(&mut st.prefs.ext.post_turn_compact_pct).range(30..=99)).changed() {
-            st.dirty = true;
-        }
-    });
-    if dropdown_row(ui, "cfg-plan-eff", "计划模式推理强度", "plan_mode_reasoning_effort", &mut st.prefs.ext.plan_mode_reasoning_effort, &["low", "medium", "high", "xhigh"], pal) {
+    setting_row(
+        ui,
+        "回合后压缩阈值百分比",
+        "model_post_turn_compact_threshold_percent",
+        pal,
+        |ui| {
+            if ui
+                .add(egui::DragValue::new(&mut st.prefs.ext.post_turn_compact_pct).range(30..=99))
+                .changed()
+            {
+                st.dirty = true;
+            }
+        },
+    );
+    if dropdown_row(
+        ui,
+        "cfg-plan-eff",
+        "计划模式推理强度",
+        "plan_mode_reasoning_effort",
+        &mut st.prefs.ext.plan_mode_reasoning_effort,
+        &["low", "medium", "high", "xhigh"],
+        pal,
+    ) {
         st.dirty = true;
     }
-    if dropdown_row(ui, "cfg-tier", "服务档位 (service_tier)", "标准 / 快速 / 超快", &mut st.prefs.ext.service_tier, &["standard", "fast", "ultrafast"], pal) {
+    if dropdown_row(
+        ui,
+        "cfg-tier",
+        "服务档位 (service_tier)",
+        "标准 / 快速 / 超快",
+        &mut st.prefs.ext.service_tier,
+        &["standard", "fast", "ultrafast"],
+        pal,
+    ) {
         st.dirty = true;
     }
-    if dropdown_row(ui, "cfg-person", "风格人格 (personality)", "pragmatic / concise / friendly", &mut st.prefs.ext.personality, &["pragmatic", "concise", "friendly", "none"], pal) {
+    if dropdown_row(
+        ui,
+        "cfg-person",
+        "风格人格 (personality)",
+        "pragmatic / concise / friendly",
+        &mut st.prefs.ext.personality,
+        &["pragmatic", "concise", "friendly", "none"],
+        pal,
+    ) {
         st.dirty = true;
     }
-    if toggle_row(ui, "隐藏推理过程 (hide_agent_reasoning)", "不在主消息流展示思考块", &mut st.prefs.ext.hide_agent_reasoning, pal) {
+    if toggle_row(
+        ui,
+        "隐藏推理过程 (hide_agent_reasoning)",
+        "不在主消息流展示思考块",
+        &mut st.prefs.ext.hide_agent_reasoning,
+        pal,
+    ) {
         st.dirty = true;
     }
-    if toggle_row(ui, "显示原始推理 (show_raw_agent_reasoning)", "保留未摘要的原始思维链输出", &mut st.prefs.ext.show_raw_agent_reasoning, pal) {
+    if toggle_row(
+        ui,
+        "显示原始推理 (show_raw_agent_reasoning)",
+        "保留未摘要的原始思维链输出",
+        &mut st.prefs.ext.show_raw_agent_reasoning,
+        pal,
+    ) {
         st.dirty = true;
     }
 
     ui.add_space(20.0);
     section_header(ui, "指令上下文与 Shell", pal);
     for (title, desc, val) in [
-        ("注入权限指令", "include_permissions_instructions", &mut st.prefs.ext.include_permissions_inst),
-        ("注入应用指令", "include_apps_instructions", &mut st.prefs.ext.include_apps_inst),
-        ("注入协作模式指令", "include_collaboration_mode_instructions", &mut st.prefs.ext.include_collab_inst),
-        ("注入环境上下文", "include_environment_context", &mut st.prefs.ext.include_env_context),
-        ("注入当前时间", "include_environment_context_time", &mut st.prefs.ext.include_env_time),
-        ("允许登录 Shell", "allow_login_shell", &mut st.prefs.ext.allow_login_shell),
-        ("Ghost Snapshot", "自动保存变更恢复快照", &mut st.prefs.ext.ghost_snapshot),
-        ("启动时检查更新", "check_for_update_on_startup", &mut st.prefs.ext.check_update_on_startup),
-        ("抑制不稳定特性警告", "suppress_unstable_features_warning", &mut st.prefs.ext.suppress_unstable_warning),
+        (
+            "注入权限指令",
+            "include_permissions_instructions",
+            &mut st.prefs.ext.include_permissions_inst,
+        ),
+        (
+            "注入应用指令",
+            "include_apps_instructions",
+            &mut st.prefs.ext.include_apps_inst,
+        ),
+        (
+            "注入协作模式指令",
+            "include_collaboration_mode_instructions",
+            &mut st.prefs.ext.include_collab_inst,
+        ),
+        (
+            "注入环境上下文",
+            "include_environment_context",
+            &mut st.prefs.ext.include_env_context,
+        ),
+        (
+            "注入当前时间",
+            "include_environment_context_time",
+            &mut st.prefs.ext.include_env_time,
+        ),
+        (
+            "允许登录 Shell",
+            "allow_login_shell",
+            &mut st.prefs.ext.allow_login_shell,
+        ),
+        (
+            "Ghost Snapshot",
+            "自动保存变更恢复快照",
+            &mut st.prefs.ext.ghost_snapshot,
+        ),
+        (
+            "启动时检查更新",
+            "check_for_update_on_startup",
+            &mut st.prefs.ext.check_update_on_startup,
+        ),
+        (
+            "抑制不稳定特性警告",
+            "suppress_unstable_features_warning",
+            &mut st.prefs.ext.suppress_unstable_warning,
+        ),
     ] {
         if toggle_row(ui, title, desc, val, pal) {
             st.dirty = true;
         }
     }
-    if dropdown_row(ui, "cfg-shell-env", "Shell 环境变量策略", "shell_environment_policy", &mut st.prefs.ext.shell_env_policy, &["inherit", "core", "all", "none"], pal) {
+    if dropdown_row(
+        ui,
+        "cfg-shell-env",
+        "Shell 环境变量策略",
+        "shell_environment_policy",
+        &mut st.prefs.ext.shell_env_policy,
+        &["inherit", "core", "all", "none"],
+        pal,
+    ) {
         st.dirty = true;
     }
-    setting_row(ui, "项目文档字节上限", "project_doc_max_bytes", pal, |ui| {
-        if ui.add(egui::DragValue::new(&mut st.prefs.ext.project_doc_max_bytes).range(4096..=1_048_576).speed(4096)).changed() {
-            st.dirty = true;
-        }
-    });
-    setting_row(ui, "工具输出 Token 上限", "tool_output_token_limit", pal, |ui| {
-        if ui.add(egui::DragValue::new(&mut st.prefs.ext.tool_output_token_limit).range(1024..=262_144).speed(1024)).changed() {
-            st.dirty = true;
-        }
-    });
-    setting_row(ui, "后台终端超时 (秒)", "background_terminal_max_timeout", pal, |ui| {
-        if ui.add(egui::DragValue::new(&mut st.prefs.ext.background_terminal_max_timeout).range(30..=7200)).changed() {
-            st.dirty = true;
-        }
-    });
+    setting_row(
+        ui,
+        "项目文档字节上限",
+        "project_doc_max_bytes",
+        pal,
+        |ui| {
+            if ui
+                .add(
+                    egui::DragValue::new(&mut st.prefs.ext.project_doc_max_bytes)
+                        .range(4096..=1_048_576)
+                        .speed(4096),
+                )
+                .changed()
+            {
+                st.dirty = true;
+            }
+        },
+    );
+    setting_row(
+        ui,
+        "工具输出 Token 上限",
+        "tool_output_token_limit",
+        pal,
+        |ui| {
+            if ui
+                .add(
+                    egui::DragValue::new(&mut st.prefs.ext.tool_output_token_limit)
+                        .range(1024..=262_144)
+                        .speed(1024),
+                )
+                .changed()
+            {
+                st.dirty = true;
+            }
+        },
+    );
+    setting_row(
+        ui,
+        "后台终端超时 (秒)",
+        "background_terminal_max_timeout",
+        pal,
+        |ui| {
+            if ui
+                .add(
+                    egui::DragValue::new(&mut st.prefs.ext.background_terminal_max_timeout)
+                        .range(30..=7200),
+                )
+                .changed()
+            {
+                st.dirty = true;
+            }
+        },
+    );
 
     ui.add_space(20.0);
     section_header_with_right(ui, "等效 config.toml 预览", pal, |ui| {
@@ -2216,9 +3044,20 @@ fn page_config(
             &st.prefs.verbosity_mode,
         );
         if soft_pill_button(ui, "复制 TOML", pal) {
-            actions.push(CodexSettingsAction::CopyText(toml_text, "已复制等效 config.toml".to_owned()));
+            actions.push(CodexSettingsAction::CopyText(
+                toml_text,
+                "已复制等效 config.toml".to_owned(),
+            ));
         }
-        if pill_button(ui, if st.show_toml_preview { "收起" } else { "展开预览" }, pal) {
+        if pill_button(
+            ui,
+            if st.show_toml_preview {
+                "收起"
+            } else {
+                "展开预览"
+            },
+            pal,
+        ) {
             st.show_toml_preview = !st.show_toml_preview;
         }
     });
@@ -2237,7 +3076,12 @@ fn page_config(
             .stroke(Stroke::new(1.0, subtle_hairline(pal)))
             .inner_margin(Margin::same(12))
             .show(ui, |ui| {
-                ui.label(RichText::new(toml_text).monospace().size(11.4).color(pal.text_secondary));
+                ui.label(
+                    RichText::new(toml_text)
+                        .monospace()
+                        .size(11.4)
+                        .color(pal.text_secondary),
+                );
             });
     }
 }
@@ -2251,53 +3095,135 @@ fn page_personalization(
 ) {
     page_header(ui, "个性化", "选择助手要记住的内容及其回复方式", pal);
     section_header(ui, "应用记忆", pal);
-    if toggle_row(ui, "启用记忆", "允许 Claw Code 根据聊天与工作区文件提供个性化体验。", &mut st.prefs.mem_app_enabled, pal) {
+    if toggle_row(
+        ui,
+        "启用记忆",
+        "允许 Claw Code 根据聊天与工作区文件提供个性化体验。",
+        &mut st.prefs.mem_app_enabled,
+        pal,
+    ) {
         st.dirty = true;
     }
-    setting_row(ui, "记忆摘要", "查看和管理自定义指令与已保存记忆", pal, |ui| {
-        if soft_pill_button(ui, "管理", pal) {
-            st.show_custom_inst = Some(0);
-        }
-    });
+    setting_row(
+        ui,
+        "记忆摘要",
+        "查看和管理自定义指令与已保存记忆",
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "管理", pal) {
+                st.show_custom_inst = Some(0);
+            }
+        },
+    );
 
     ui.add_space(20.0);
     // 1:1 with `12_personalization.png`: host dropdown right on the section header row!
     section_header_with_right(ui, "Claw 记忆", pal, |ui| {
-        if pill_dropdown(ui, "mem-host", &mut st.prefs.mem_codex_host, &["本地主机", "当前项目"], pal) {
+        if pill_dropdown(
+            ui,
+            "mem-host",
+            &mut st.prefs.mem_codex_host,
+            &["本地主机", "当前项目"],
+            pal,
+        ) {
             st.dirty = true;
         }
     });
-    if toggle_row(ui, "启用 Claw 记忆功能", "根据本地聊天创建记忆用于个性化体验", &mut st.prefs.mem_codex_enabled, pal) {
+    if toggle_row(
+        ui,
+        "启用 Claw 记忆功能",
+        "根据本地聊天创建记忆用于个性化体验",
+        &mut st.prefs.mem_codex_enabled,
+        pal,
+    ) {
         st.dirty = true;
     }
-    if toggle_row(ui, "允许从使用工具的聊天中生成记忆", "从使用过 MCP 工具或命令的聊天生成记忆", &mut st.prefs.mem_from_tools, pal) {
+    if toggle_row(
+        ui,
+        "允许从使用工具的聊天中生成记忆",
+        "从使用过 MCP 工具或命令的聊天生成记忆",
+        &mut st.prefs.mem_from_tools,
+        pal,
+    ) {
         st.dirty = true;
     }
-    setting_row(ui, "删除 Claw 记忆", "清除本地 ~/.claw/memory.json 中的记忆数据", pal, |ui| {
-        if danger_pill_button(ui, "删除", pal) {
-            let _ = std::fs::remove_file(home_dir().join(".claw/memory.json"));
-            actions.push(CodexSettingsAction::Toast("已清理本地 Claw 记忆".to_owned()));
-        }
-    });
+    setting_row(
+        ui,
+        "删除 Claw 记忆",
+        "清除本地 ~/.claw/memory.json 中的记忆数据",
+        pal,
+        |ui| {
+            if danger_pill_button(ui, "删除", pal) {
+                let _ = std::fs::remove_file(home_dir().join(".claw/memory.json"));
+                actions.push(CodexSettingsAction::Toast(
+                    "已清理本地 Claw 记忆".to_owned(),
+                ));
+            }
+        },
+    );
 
     ui.add_space(20.0);
     section_header(ui, "写作与风格", pal);
-    if toggle_row(ui, "参考我的写作风格", "参考你的聊天记录和文件，按你的风格写作", &mut st.prefs.ref_writing_style, pal) {
+    if toggle_row(
+        ui,
+        "参考我的写作风格",
+        "参考你的聊天记录和文件，按你的风格写作",
+        &mut st.prefs.ref_writing_style,
+        pal,
+    ) {
         st.dirty = true;
     }
-    setting_row(ui, "参考照片", "图像生成时的参考头像（本地未启用生图）", pal, |ui| {
-        if soft_pill_button(ui, "添加", pal) {
-            actions.push(CodexSettingsAction::Toast("Claw Code 暂不内置云端生图参考".to_owned()));
-        }
-    });
+    setting_row(
+        ui,
+        "参考照片",
+        "图像生成时的参考头像（本地未启用生图）",
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "添加", pal) {
+                actions.push(CodexSettingsAction::Toast(
+                    "Claw Code 暂不内置云端生图参考".to_owned(),
+                ));
+            }
+        },
+    );
     let style_opts = &["默认", "专业", "友好", "简洁", "详细", "极少", "更多"];
     for (id, t, d, v) in [
-        ("st-tone", "基础风格和语气", "选择回复的整体语气", &mut st.prefs.style_tone),
-        ("st-warm", "亲切程度", "选择回复语气的亲和友善程度", &mut st.prefs.style_warmth),
-        ("st-enth", "热情程度", "选择回复语气的热情程度", &mut st.prefs.style_enthusiasm),
-        ("st-emoji", "表情符号", "选择在回复中使用表情符号的频率", &mut st.prefs.style_emoji),
-        ("st-vis", "可视化回答", "在标准回复和包含更多可视化内容之间选择", &mut st.prefs.style_visual),
-        ("st-head", "标题和列表", "选择回复中标题和列表的使用频率", &mut st.prefs.style_headings),
+        (
+            "st-tone",
+            "基础风格和语气",
+            "选择回复的整体语气",
+            &mut st.prefs.style_tone,
+        ),
+        (
+            "st-warm",
+            "亲切程度",
+            "选择回复语气的亲和友善程度",
+            &mut st.prefs.style_warmth,
+        ),
+        (
+            "st-enth",
+            "热情程度",
+            "选择回复语气的热情程度",
+            &mut st.prefs.style_enthusiasm,
+        ),
+        (
+            "st-emoji",
+            "表情符号",
+            "选择在回复中使用表情符号的频率",
+            &mut st.prefs.style_emoji,
+        ),
+        (
+            "st-vis",
+            "可视化回答",
+            "在标准回复和包含更多可视化内容之间选择",
+            &mut st.prefs.style_visual,
+        ),
+        (
+            "st-head",
+            "标题和列表",
+            "选择回复中标题和列表的使用频率",
+            &mut st.prefs.style_headings,
+        ),
     ] {
         if dropdown_row(ui, id, t, d, v, style_opts, pal) {
             st.dirty = true;
@@ -2306,23 +3232,51 @@ fn page_personalization(
 
     ui.add_space(20.0);
     section_header(ui, "自定义指令", pal);
-    setting_row(ui, "全局指令", "适用于所有聊天的额外指令和背景信息", pal, |ui| {
-        if soft_pill_button(ui, "编辑", pal) {
-            st.show_custom_inst = if st.show_custom_inst == Some(0) { None } else { Some(0) };
-        }
-    });
-    setting_row(ui, "云端指令", "适用于远端会话的自定义指令", pal, |ui| {
-        if soft_pill_button(ui, "编辑", pal) {
-            st.show_custom_inst = if st.show_custom_inst == Some(1) { None } else { Some(1) };
-        }
-    });
+    setting_row(
+        ui,
+        "全局指令",
+        "适用于所有聊天的额外指令和背景信息",
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "编辑", pal) {
+                st.show_custom_inst = if st.show_custom_inst == Some(0) {
+                    None
+                } else {
+                    Some(0)
+                };
+            }
+        },
+    );
+    setting_row(
+        ui,
+        "云端指令",
+        "适用于远端会话的自定义指令",
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "编辑", pal) {
+                st.show_custom_inst = if st.show_custom_inst == Some(1) {
+                    None
+                } else {
+                    Some(1)
+                };
+            }
+        },
+    );
     setting_row(
         ui,
         "AGENTS.md",
         &format!("直接读写项目指令文件：{}", st.agents_md_path.display()),
         pal,
         |ui| {
-            if soft_pill_button(ui, if st.show_agents_editor { "收起" } else { "编辑 AGENTS.md" }, pal) {
+            if soft_pill_button(
+                ui,
+                if st.show_agents_editor {
+                    "收起"
+                } else {
+                    "编辑 AGENTS.md"
+                },
+                pal,
+            ) {
                 if st.agents_md_cwd != snap.cwd {
                     let (p, txt) = read_agents_md(&snap.cwd);
                     st.agents_md_path = p;
@@ -2340,19 +3294,28 @@ fn page_personalization(
         ui.horizontal(|ui| {
             if dark_pill_button(ui, "保存至磁盘", pal) {
                 match write_agents_md(&st.agents_md_path, &st.agents_md_buf) {
-                    Ok(()) => actions.push(CodexSettingsAction::Toast(format!("已保存 {}", st.agents_md_path.display()))),
+                    Ok(()) => actions.push(CodexSettingsAction::Toast(format!(
+                        "已保存 {}",
+                        st.agents_md_path.display()
+                    ))),
                     Err(e) => actions.push(CodexSettingsAction::Toast(format!("保存失败：{e}"))),
                 }
             }
             if pill_button(ui, "在工作台打开", pal) {
-                actions.push(CodexSettingsAction::OpenFile(st.agents_md_path.display().to_string()));
+                actions.push(CodexSettingsAction::OpenFile(
+                    st.agents_md_path.display().to_string(),
+                ));
             }
         });
         ui.add_space(8.0);
     }
     if let Some(which) = st.show_custom_inst {
         ui.add_space(8.0);
-        let buf = if which == 0 { &mut st.prefs.custom_inst_global } else { &mut st.prefs.custom_inst_cloud };
+        let buf = if which == 0 {
+            &mut st.prefs.custom_inst_global
+        } else {
+            &mut st.prefs.custom_inst_cloud
+        };
         if codex_textarea(ui, buf, "输入自定义系统指令…", 4, pal) {
             st.dirty = true;
         }
@@ -2361,13 +3324,37 @@ fn page_personalization(
     ui.add_space(20.0);
     section_header(ui, "其他设置", pal);
     for (t, d, v) in [
-        ("快速回答", "利用通用知识快速提供深入回答", &mut st.prefs.misc_fast_answer),
-        ("个性化建议", "结合上下文与工作区文件提供建议", &mut st.prefs.misc_suggestions),
-        ("参考录音历史记录", "回复时参考之前的录音转写和笔记", &mut st.prefs.misc_recordings),
-        ("网页搜索", "自动搜索网页以查找答案", &mut st.prefs.misc_web_search),
+        (
+            "快速回答",
+            "利用通用知识快速提供深入回答",
+            &mut st.prefs.misc_fast_answer,
+        ),
+        (
+            "个性化建议",
+            "结合上下文与工作区文件提供建议",
+            &mut st.prefs.misc_suggestions,
+        ),
+        (
+            "参考录音历史记录",
+            "回复时参考之前的录音转写和笔记",
+            &mut st.prefs.misc_recordings,
+        ),
+        (
+            "网页搜索",
+            "自动搜索网页以查找答案",
+            &mut st.prefs.misc_web_search,
+        ),
         ("语音", "启用语音交互", &mut st.prefs.misc_voice),
-        ("搜索资料库", "自动搜索本地资料库文件", &mut st.prefs.misc_library_search),
-        ("连接器搜索", "自动搜索已连接的来源", &mut st.prefs.misc_connector_search),
+        (
+            "搜索资料库",
+            "自动搜索本地资料库文件",
+            &mut st.prefs.misc_library_search,
+        ),
+        (
+            "连接器搜索",
+            "自动搜索已连接的来源",
+            &mut st.prefs.misc_connector_search,
+        ),
     ] {
         if toggle_row(ui, t, d, v, pal) {
             st.dirty = true;
@@ -2381,13 +3368,25 @@ fn page_mini_companion(
     pal: &Palette,
     actions: &mut Vec<CodexSettingsAction>,
 ) {
-    page_header_with_right(ui, "迷你界面和智能伙伴", "设置快捷键，用于显示并聚焦你的智能伙伴", pal, |ui| {
-        if soft_pill_button(ui, "显示迷你界面", pal) {
-            actions.push(CodexSettingsAction::Toast("迷你伴侣浮窗快捷键已就绪（本地偏好）".to_owned()));
-        }
-    });
+    page_header_with_right(
+        ui,
+        "迷你界面和智能伙伴",
+        "设置快捷键，用于显示并聚焦你的智能伙伴",
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "显示迷你界面", pal) {
+                actions.push(CodexSettingsAction::Toast(
+                    "迷你伴侣浮窗快捷键已就绪（本地偏好）".to_owned(),
+                ));
+            }
+        },
+    );
     ui.horizontal(|ui| {
-        ui.label(RichText::new("当前快捷键：").size(12.6).color(pal.text_secondary));
+        ui.label(
+            RichText::new("当前快捷键：")
+                .size(12.6)
+                .color(pal.text_secondary),
+        );
         keycap_chip(ui, &st.prefs.mini_hotkey, pal);
         if soft_pill_button(ui, "修改快捷键", pal) {
             st.tab = CodexSettingsTab::Shortcuts;
@@ -2399,7 +3398,14 @@ fn page_mini_companion(
     type CompRow = (String, String, String, (u8, u8, u8));
     let all_comps: Vec<CompRow> = COMPANIONS
         .iter()
-        .map(|c| (c.id.to_owned(), c.name.to_owned(), c.desc.to_owned(), c.color))
+        .map(|c| {
+            (
+                c.id.to_owned(),
+                c.name.to_owned(),
+                c.desc.to_owned(),
+                c.color,
+            )
+        })
         .chain(
             st.prefs
                 .custom_companions
@@ -2423,32 +3429,86 @@ fn page_mini_companion(
                 paint_companion_mascot(ui, &active.0, active.3, 76.0, pal);
                 ui.add_space(10.0);
                 ui.label(strong_text(&active.1, 14.5, pal.text_emphasis));
-                ui.label(RichText::new(&active.2).size(12.0).color(pal.text_secondary));
+                ui.label(
+                    RichText::new(&active.2)
+                        .size(12.0)
+                        .color(pal.text_secondary),
+                );
                 ui.add_space(14.0);
                 let (pill_r, _) = ui.allocate_exact_size(Vec2::new(118.0, 34.0), Sense::hover());
                 let sh = Shadow {
                     offset: [0, 4],
                     blur: 14,
                     spread: 0,
-                    color: Color32::from_rgba_unmultiplied(0, 0, 0, if pal.is_dark() { 90 } else { 22 }),
+                    color: Color32::from_rgba_unmultiplied(
+                        0,
+                        0,
+                        0,
+                        if pal.is_dark() { 90 } else { 22 },
+                    ),
                 };
-                ui.painter().add(sh.as_shape(pill_r, CornerRadius::same(17)));
-                ui.painter().rect_filled(pill_r, CornerRadius::same(17), pal.surface);
-                ui.painter().rect_stroke(pill_r, CornerRadius::same(17), Stroke::new(1.0, subtle_hairline(pal)), egui::StrokeKind::Inside);
+                ui.painter()
+                    .add(sh.as_shape(pill_r, CornerRadius::same(17)));
+                ui.painter()
+                    .rect_filled(pill_r, CornerRadius::same(17), pal.surface);
+                ui.painter().rect_stroke(
+                    pill_r,
+                    CornerRadius::same(17),
+                    Stroke::new(1.0, subtle_hairline(pal)),
+                    egui::StrokeKind::Inside,
+                );
                 let st_ic = Stroke::new(1.3, pal.text_secondary);
                 let cy = pill_r.center().y;
                 let c1 = Pos2::new(pill_r.left() + 24.0, cy);
-                ui.painter().rect_stroke(Rect::from_center_size(c1, Vec2::splat(11.0)), CornerRadius::same(3), st_ic, egui::StrokeKind::Middle);
-                ui.painter().line_segment([Pos2::new(c1.x - 1.0, c1.y + 1.0), Pos2::new(c1.x + 4.5, c1.y - 4.5)], st_ic);
-                ui.painter().line_segment([Pos2::new(pill_r.left() + 44.0, cy - 7.0), Pos2::new(pill_r.left() + 44.0, cy + 7.0)], Stroke::new(1.0, subtle_hairline(pal)));
+                ui.painter().rect_stroke(
+                    Rect::from_center_size(c1, Vec2::splat(11.0)),
+                    CornerRadius::same(3),
+                    st_ic,
+                    egui::StrokeKind::Middle,
+                );
+                ui.painter().line_segment(
+                    [
+                        Pos2::new(c1.x - 1.0, c1.y + 1.0),
+                        Pos2::new(c1.x + 4.5, c1.y - 4.5),
+                    ],
+                    st_ic,
+                );
+                ui.painter().line_segment(
+                    [
+                        Pos2::new(pill_r.left() + 44.0, cy - 7.0),
+                        Pos2::new(pill_r.left() + 44.0, cy + 7.0),
+                    ],
+                    Stroke::new(1.0, subtle_hairline(pal)),
+                );
                 let c2 = pill_r.center();
                 for (dx, hh) in [(-5.0, 3.0), (-2.0, 6.5), (1.0, 4.0), (4.0, 7.0)] {
-                    ui.painter().line_segment([Pos2::new(c2.x + dx, cy - hh), Pos2::new(c2.x + dx, cy + hh)], st_ic);
+                    ui.painter().line_segment(
+                        [Pos2::new(c2.x + dx, cy - hh), Pos2::new(c2.x + dx, cy + hh)],
+                        st_ic,
+                    );
                 }
-                ui.painter().line_segment([Pos2::new(pill_r.right() - 38.0, cy - 7.0), Pos2::new(pill_r.right() - 38.0, cy + 7.0)], Stroke::new(1.0, subtle_hairline(pal)));
+                ui.painter().line_segment(
+                    [
+                        Pos2::new(pill_r.right() - 38.0, cy - 7.0),
+                        Pos2::new(pill_r.right() - 38.0, cy + 7.0),
+                    ],
+                    Stroke::new(1.0, subtle_hairline(pal)),
+                );
                 let c3 = Pos2::new(pill_r.right() - 20.0, cy);
-                ui.painter().line_segment([Pos2::new(c3.x - 4.0, c3.y - 2.0), Pos2::new(c3.x, c3.y + 2.2)], st_ic);
-                ui.painter().line_segment([Pos2::new(c3.x, c3.y + 2.2), Pos2::new(c3.x + 4.0, c3.y - 2.0)], st_ic);
+                ui.painter().line_segment(
+                    [
+                        Pos2::new(c3.x - 4.0, c3.y - 2.0),
+                        Pos2::new(c3.x, c3.y + 2.2),
+                    ],
+                    st_ic,
+                );
+                ui.painter().line_segment(
+                    [
+                        Pos2::new(c3.x, c3.y + 2.2),
+                        Pos2::new(c3.x + 4.0, c3.y - 2.0),
+                    ],
+                    st_ic,
+                );
             });
         });
 
@@ -2458,12 +3518,21 @@ fn page_mini_companion(
             st.show_create_companion = !st.show_create_companion;
         }
         if pill_button(ui, "刷新", pal) {
-            actions.push(CodexSettingsAction::Toast(format!("已加载 {} 个伙伴", all_comps.len())));
+            actions.push(CodexSettingsAction::Toast(format!(
+                "已加载 {} 个伙伴",
+                all_comps.len()
+            )));
         }
     });
     if st.show_create_companion {
         ui.add_space(10.0);
-        let palette_opts = [(220, 53, 47), (59, 130, 246), (22, 163, 74), (168, 85, 247), (234, 88, 12)];
+        let palette_opts = [
+            (220, 53, 47),
+            (59, 130, 246),
+            (22, 163, 74),
+            (168, 85, 247),
+            (234, 88, 12),
+        ];
         egui::Frame::NONE
             .fill(pal.surface_secondary)
             .corner_radius(CornerRadius::same(12))
@@ -2474,9 +3543,17 @@ fn page_mini_companion(
                     codex_input(ui, &mut st.new_comp_desc, "一句话描述", 260.0, pal);
                     for (i, rgb) in palette_opts.iter().enumerate() {
                         let (dr, resp) = ui.allocate_exact_size(Vec2::splat(20.0), Sense::click());
-                        ui.painter().circle_filled(dr.center(), 7.5, Color32::from_rgb(rgb.0, rgb.1, rgb.2));
+                        ui.painter().circle_filled(
+                            dr.center(),
+                            7.5,
+                            Color32::from_rgb(rgb.0, rgb.1, rgb.2),
+                        );
                         if st.new_comp_color_idx == i {
-                            ui.painter().circle_stroke(dr.center(), 9.5, Stroke::new(1.5, pal.text_emphasis));
+                            ui.painter().circle_stroke(
+                                dr.center(),
+                                9.5,
+                                Stroke::new(1.5, pal.text_emphasis),
+                            );
                         }
                         if resp.clicked() {
                             st.new_comp_color_idx = i;
@@ -2490,7 +3567,8 @@ fn page_mini_companion(
                                 id: id.clone(),
                                 name,
                                 desc: st.new_comp_desc.trim().to_owned(),
-                                color: palette_opts[st.new_comp_color_idx.min(palette_opts.len() - 1)],
+                                color: palette_opts
+                                    [st.new_comp_color_idx.min(palette_opts.len() - 1)],
                             });
                             st.prefs.mini_companion_id = id;
                             st.new_comp_name.clear();
@@ -2514,12 +3592,23 @@ fn page_mini_companion(
                 ui.painter().rect_filled(
                     rect,
                     CornerRadius::same(14),
-                    if selected { pal.surface_secondary } else { pal.surface },
+                    if selected {
+                        pal.surface_secondary
+                    } else {
+                        pal.surface
+                    },
                 );
                 ui.painter().rect_stroke(
                     rect,
                     CornerRadius::same(14),
-                    Stroke::new(if selected { 1.6 } else { 1.0 }, if selected { pal.accent } else { subtle_hairline(pal) }),
+                    Stroke::new(
+                        if selected { 1.6 } else { 1.0 },
+                        if selected {
+                            pal.accent
+                        } else {
+                            subtle_hairline(pal)
+                        },
+                    ),
                     egui::StrokeKind::Inside,
                 );
                 let mut child = ui.new_child(
@@ -2532,7 +3621,10 @@ fn page_mini_companion(
                 child.add_space(8.0);
                 child.label(strong_text(name, 13.0, pal.text_emphasis));
                 child.label(RichText::new(desc).size(11.4).color(pal.text_secondary));
-                if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                if resp
+                    .on_hover_cursor(egui::CursorIcon::PointingHand)
+                    .clicked()
+                {
                     st.prefs.mini_companion_id = id.clone();
                     st.dirty = true;
                 }
@@ -2548,14 +3640,26 @@ fn page_shortcuts(
     pal: &Palette,
     actions: &mut Vec<CodexSettingsAction>,
 ) {
-    page_header_with_right(ui, "键盘快捷键", "查看并更改键盘快捷键（共 143 项）", pal, |ui| {
-        if soft_pill_button(ui, "全部重置为默认值", pal) {
-            st.prefs.shortcut_overrides.clear();
-            st.dirty = true;
-            actions.push(CodexSettingsAction::Toast("已重置全部快捷键".to_owned()));
-        }
-    });
-    codex_search_pill(ui, &mut st.shortcut_search, "搜索键盘快捷键", pal, Some(&mut st.shortcut_key_mode));
+    page_header_with_right(
+        ui,
+        "键盘快捷键",
+        "查看并更改键盘快捷键（共 143 项）",
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "全部重置为默认值", pal) {
+                st.prefs.shortcut_overrides.clear();
+                st.dirty = true;
+                actions.push(CodexSettingsAction::Toast("已重置全部快捷键".to_owned()));
+            }
+        },
+    );
+    codex_search_pill(
+        ui,
+        &mut st.shortcut_search,
+        "搜索键盘快捷键",
+        pal,
+        Some(&mut st.shortcut_key_mode),
+    );
     ui.add_space(12.0);
 
     ui.horizontal_wrapped(|ui| {
@@ -2564,7 +3668,10 @@ fn page_shortcuts(
             let act = st.shortcut_cat == cat;
             let (fill, fg) = if act {
                 if pal.is_dark() {
-                    (Color32::from_rgb(0xF4, 0xF4, 0xF5), Color32::from_rgb(0x18, 0x18, 0x1B))
+                    (
+                        Color32::from_rgb(0xF4, 0xF4, 0xF5),
+                        Color32::from_rgb(0x18, 0x18, 0x1B),
+                    )
                 } else {
                     (Color32::from_rgb(0x18, 0x18, 0x1B), Color32::WHITE)
                 }
@@ -2574,11 +3681,18 @@ fn page_shortcuts(
             let resp = ui.add(
                 egui::Button::new(RichText::new(cat).size(12.2).color(fg))
                     .fill(fill)
-                    .stroke(if act { Stroke::NONE } else { Stroke::new(1.0, subtle_hairline(pal)) })
+                    .stroke(if act {
+                        Stroke::NONE
+                    } else {
+                        Stroke::new(1.0, subtle_hairline(pal))
+                    })
                     .corner_radius(CornerRadius::same(14))
                     .min_size(Vec2::new(0.0, 28.0)),
             );
-            if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+            if resp
+                .on_hover_cursor(egui::CursorIcon::PointingHand)
+                .clicked()
+            {
                 st.shortcut_cat = cat.to_owned();
             }
         }
@@ -2622,7 +3736,8 @@ fn page_shortcuts(
         setting_row(ui, def.title, def.desc, pal, |ui| {
             let (tr, tresp) = ui.allocate_exact_size(Vec2::splat(22.0), Sense::click());
             if tresp.hovered() {
-                ui.painter().rect_filled(tr, CornerRadius::same(5), pal.hover);
+                ui.painter()
+                    .rect_filled(tr, CornerRadius::same(5), pal.hover);
             }
             paint_trash_icon(ui.painter(), tr.center(), pal.text_muted);
             if tresp.on_hover_text("清除快捷键").clicked() {
@@ -2630,7 +3745,8 @@ fn page_shortcuts(
             }
             let (er, eresp) = ui.allocate_exact_size(Vec2::splat(22.0), Sense::click());
             if eresp.hovered() {
-                ui.painter().rect_filled(er, CornerRadius::same(5), pal.hover);
+                ui.painter()
+                    .rect_filled(er, CornerRadius::same(5), pal.hover);
             }
             paint_pencil_icon(ui.painter(), er.center(), pal.text_muted);
             if eresp.on_hover_text("编辑快捷键").clicked() {
@@ -2645,7 +3761,9 @@ fn page_shortcuts(
             }
         });
         if clear_all {
-            st.prefs.shortcut_overrides.insert(title_owned.clone(), Vec::new());
+            st.prefs
+                .shortcut_overrides
+                .insert(title_owned.clone(), Vec::new());
             st.dirty = true;
         }
         if start_edit {
@@ -2682,26 +3800,51 @@ fn page_import(
     pal: &Palette,
     actions: &mut Vec<CodexSettingsAction>,
 ) {
-    page_header(ui, "导入", "将其他 AI 应用的设置、项目和聊天导入 Claw Code", pal);
+    page_header(
+        ui,
+        "导入",
+        "将其他 AI 应用的设置、项目和聊天导入 Claw Code",
+        pal,
+    );
     section_header(ui, "自动同步", pal);
-    if toggle_row(ui, "保持导入同步", "同步已暂停。你选择的内容已保存", &mut st.prefs.import_auto_sync, pal) {
+    if toggle_row(
+        ui,
+        "保持导入同步",
+        "同步已暂停。你选择的内容已保存",
+        &mut st.prefs.import_auto_sync,
+        pal,
+    ) {
         st.dirty = true;
     }
-    if dropdown_row(ui, "imp-scope", "要同步的内容", "首次导入后可用", &mut st.prefs.import_sync_scope, &["自定义", "全部聊天", "仅项目与设置"], pal) {
+    if dropdown_row(
+        ui,
+        "imp-scope",
+        "要同步的内容",
+        "首次导入后可用",
+        &mut st.prefs.import_sync_scope,
+        &["自定义", "全部聊天", "仅项目与设置"],
+        pal,
+    ) {
         st.dirty = true;
     }
     ui.add_space(20.0);
     section_header(ui, "从其他 AI 应用导入", pal);
-    setting_row(ui, "扫描本地兼容数据", "检查 ~/.claude 与当前工作区配置文件", pal, |ui| {
-        if soft_pill_button(ui, "开始扫描", pal) {
-            let has_claude = home_dir().join(".claude").is_dir();
-            actions.push(CodexSettingsAction::Toast(if has_claude {
-                "检测到 ~/.claude 目录，可按需迁移 CLAUDE.md / hooks".to_owned()
-            } else {
-                "未检测到其他 AI 应用的可导入配置".to_owned()
-            }));
-        }
-    });
+    setting_row(
+        ui,
+        "扫描本地兼容数据",
+        "检查 ~/.claude 与当前工作区配置文件",
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "开始扫描", pal) {
+                let has_claude = home_dir().join(".claude").is_dir();
+                actions.push(CodexSettingsAction::Toast(if has_claude {
+                    "检测到 ~/.claude 目录，可按需迁移 CLAUDE.md / hooks".to_owned()
+                } else {
+                    "未检测到其他 AI 应用的可导入配置".to_owned()
+                }));
+            }
+        },
+    );
 }
 
 fn page_archived_chats(
@@ -2711,12 +3854,27 @@ fn page_archived_chats(
     pal: &Palette,
     actions: &mut Vec<CodexSettingsAction>,
 ) {
-    page_header(ui, "已归档的聊天", "查找已归档的聊天，并恢复你想继续使用的聊天（直连本地会话索引）", pal);
+    page_header(
+        ui,
+        "已归档的聊天",
+        "查找已归档的聊天，并恢复你想继续使用的聊天（直连本地会话索引）",
+        pal,
+    );
     ui.horizontal(|ui| {
-        ui.allocate_ui_with_layout(Vec2::new(340.0, 34.0), Layout::left_to_right(Align::Center), |ui| {
-            codex_search_pill(ui, &mut st.archived_search, "搜索已归档的聊天", pal, None);
-        });
-        pill_dropdown(ui, "arch-filter", &mut st.archived_filter, &["全部聊天", "最近 7 天", "最近 30 天"], pal);
+        ui.allocate_ui_with_layout(
+            Vec2::new(340.0, 34.0),
+            Layout::left_to_right(Align::Center),
+            |ui| {
+                codex_search_pill(ui, &mut st.archived_search, "搜索已归档的聊天", pal, None);
+            },
+        );
+        pill_dropdown(
+            ui,
+            "arch-filter",
+            &mut st.archived_filter,
+            &["全部聊天", "最近 7 天", "最近 30 天"],
+            pal,
+        );
     });
     ui.add_space(16.0);
     hairline(ui, pal);
@@ -2725,15 +3883,27 @@ fn page_archived_chats(
     let list: Vec<_> = snap
         .archived_sessions
         .iter()
-        .filter(|s| q.is_empty() || s.title.to_ascii_lowercase().contains(&q) || s.cwd.to_ascii_lowercase().contains(&q))
+        .filter(|s| {
+            q.is_empty()
+                || s.title.to_ascii_lowercase().contains(&q)
+                || s.cwd.to_ascii_lowercase().contains(&q)
+        })
         .collect();
     if list.is_empty() {
         ui.add_space(24.0);
-        ui.label(RichText::new("暂无已归档的聊天").size(13.0).color(pal.text_muted));
+        ui.label(
+            RichText::new("暂无已归档的聊天")
+                .size(13.0)
+                .color(pal.text_muted),
+        );
         return;
     }
     for s in list {
-        let title = if s.title.is_empty() { "未命名对话" } else { &s.title };
+        let title = if s.title.is_empty() {
+            "未命名对话"
+        } else {
+            &s.title
+        };
         setting_row(ui, title, &s.cwd, pal, |ui| {
             if pink_trash_button(ui, pal) {
                 actions.push(CodexSettingsAction::DeleteSession(s.session_id.clone()));
@@ -2751,33 +3921,74 @@ fn page_ads(
     pal: &Palette,
     actions: &mut Vec<CodexSettingsAction>,
 ) {
-    page_header(ui, "广告设置", "选择广告的个性化方式，并管理你的广告历史记录", pal);
-    local_note(ui, "Claw Code 为本地开源工具，不包含任何广告投放或追踪。", pal);
-    setting_row(ui, "历史", "查看已看过或已打开的广告", pal, |ui| {
-        if soft_pill_button(ui, "查看", pal) {
-            actions.push(CodexSettingsAction::Toast("无广告历史记录".to_owned()));
-        }
-    });
-    setting_row(ui, "广告主题", "查看用于个性化广告的主题", pal, |ui| {
-        if soft_pill_button(ui, "查看", pal) {
-            actions.push(CodexSettingsAction::Toast("无广告主题".to_owned()));
-        }
-    });
-    setting_row(ui, "删除广告数据", "清除广告历史与主题数据", pal, |ui| {
-        if danger_pill_button(ui, "删除", pal) {
-            actions.push(CodexSettingsAction::Toast("本地无广告数据需要清除".to_owned()));
-        }
-    });
+    page_header(
+        ui,
+        "广告设置",
+        "选择广告的个性化方式，并管理你的广告历史记录",
+        pal,
+    );
+    local_note(
+        ui,
+        "Claw Code 为本地开源工具，不包含任何广告投放或追踪。",
+        pal,
+    );
+    setting_row(
+        ui,
+        "历史",
+        "查看已看过或已打开的广告",
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "查看", pal) {
+                actions.push(CodexSettingsAction::Toast("无广告历史记录".to_owned()));
+            }
+        },
+    );
+    setting_row(
+        ui,
+        "广告主题",
+        "查看用于个性化广告的主题",
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "查看", pal) {
+                actions.push(CodexSettingsAction::Toast("无广告主题".to_owned()));
+            }
+        },
+    );
+    setting_row(
+        ui,
+        "删除广告数据",
+        "清除广告历史与主题数据",
+        pal,
+        |ui| {
+            if danger_pill_button(ui, "删除", pal) {
+                actions.push(CodexSettingsAction::Toast(
+                    "本地无广告数据需要清除".to_owned(),
+                ));
+            }
+        },
+    );
     ui.add_space(20.0);
     section_header(ui, "广告个性化", pal);
-    if toggle_row(ui, "个性化广告", "允许根据过往活动和偏好选择推荐内容。", &mut st.prefs.ads_personalization, pal) {
+    if toggle_row(
+        ui,
+        "个性化广告",
+        "允许根据过往活动和偏好选择推荐内容。",
+        &mut st.prefs.ads_personalization,
+        pal,
+    ) {
         st.dirty = true;
     }
-    setting_row(ui, "更换套餐以升级至无广告体验", "本地版本默认无广告", pal, |ui| {
-        if soft_pill_button(ui, "更换套餐", pal) {
-            st.tab = CodexSettingsTab::UsageBilling;
-        }
-    });
+    setting_row(
+        ui,
+        "更换套餐以升级至无广告体验",
+        "本地版本默认无广告",
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "更换套餐", pal) {
+                st.tab = CodexSettingsTab::UsageBilling;
+            }
+        },
+    );
 }
 
 fn page_device_storage(
@@ -2786,28 +3997,55 @@ fn page_device_storage(
     pal: &Palette,
     actions: &mut Vec<CodexSettingsAction>,
 ) {
-    page_header(ui, "设备存储", "查看此电脑的 ~/.claw 真实存储空间占用并管理本地文件", pal);
+    page_header(
+        ui,
+        "设备存储",
+        "查看此电脑的 ~/.claw 真实存储空间占用并管理本地文件",
+        pal,
+    );
     section_header(ui, "此设备", pal);
-    setting_row(ui, "管理工作树", "查看工作副本，并选择要保留的旧工作树数量", pal, |ui| {
-        if soft_pill_button(ui, "管理", pal) {
-            st.tab = CodexSettingsTab::Worktrees;
-        }
-    });
-    setting_row(ui, "已归档的聊天", "恢复或删除单个已归档的聊天", pal, |ui| {
-        if soft_pill_button(ui, "管理", pal) {
-            st.tab = CodexSettingsTab::ArchivedChats;
-        }
-    });
-    setting_row(ui, "清理旧聊天", "永久删除前查看聊天及其记录", pal, |ui| {
-        if soft_pill_button(ui, "查看", pal) {
-            st.tab = CodexSettingsTab::ArchivedChats;
-        }
-    });
+    setting_row(
+        ui,
+        "管理工作树",
+        "查看工作副本，并选择要保留的旧工作树数量",
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "管理", pal) {
+                st.tab = CodexSettingsTab::Worktrees;
+            }
+        },
+    );
+    setting_row(
+        ui,
+        "已归档的聊天",
+        "恢复或删除单个已归档的聊天",
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "管理", pal) {
+                st.tab = CodexSettingsTab::ArchivedChats;
+            }
+        },
+    );
+    setting_row(
+        ui,
+        "清理旧聊天",
+        "永久删除前查看聊天及其记录",
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "查看", pal) {
+                st.tab = CodexSettingsTab::ArchivedChats;
+            }
+        },
+    );
 
     ui.add_space(20.0);
     let stats = st.storage_stats.clone().unwrap_or_default();
     ui.horizontal(|ui| {
-        ui.label(strong_text(format!("Claw Code 占用 {}", format_bytes(stats.total_bytes)), 14.2, pal.text_emphasis));
+        ui.label(strong_text(
+            format!("Claw Code 占用 {}", format_bytes(stats.total_bytes)),
+            14.2,
+            pal.text_emphasis,
+        ));
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             if soft_pill_button(ui, "重新扫描", pal) {
                 st.storage_stats = Some(scan_claw_storage());
@@ -2817,18 +4055,30 @@ fn page_device_storage(
     ui.add_space(10.0);
 
     let (bar_r, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 22.0), Sense::hover());
-    ui.painter().rect_filled(bar_r, CornerRadius::same(7), pal.surface_tertiary);
+    ui.painter()
+        .rect_filled(bar_r, CornerRadius::same(7), pal.surface_tertiary);
     let tot = stats.total_bytes.max(1) as f32;
     let c_chats = Color32::from_rgb(0xF5, 0x9E, 0x0B);
     let c_wt = Color32::from_rgb(0x22, 0xC5, 0x5E);
     let c_plg = Color32::from_rgb(0x3B, 0x82, 0xF6);
     let c_oth = Color32::from_rgb(0x71, 0x71, 0x7A);
     let mut x = bar_r.left();
-    for (bytes, col) in [(stats.chats_bytes, c_chats), (0_u64, c_wt), (stats.plugins_bytes, c_plg), (stats.other_bytes, c_oth)] {
+    for (bytes, col) in [
+        (stats.chats_bytes, c_chats),
+        (0_u64, c_wt),
+        (stats.plugins_bytes, c_plg),
+        (stats.other_bytes, c_oth),
+    ] {
         if bytes > 0 {
-            let w = (bar_r.width() * (bytes as f32 / tot)).max(6.0).min(bar_r.right() - x);
+            let w = (bar_r.width() * (bytes as f32 / tot))
+                .max(6.0)
+                .min(bar_r.right() - x);
             if w > 0.0 {
-                ui.painter().rect_filled(Rect::from_min_max(Pos2::new(x, bar_r.top()), Pos2::new(x + w, bar_r.bottom())), CornerRadius::same(4), col);
+                ui.painter().rect_filled(
+                    Rect::from_min_max(Pos2::new(x, bar_r.top()), Pos2::new(x + w, bar_r.bottom())),
+                    CornerRadius::same(4),
+                    col,
+                );
                 x += w;
             }
         }
@@ -2836,24 +4086,51 @@ fn page_device_storage(
     ui.add_space(10.0);
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing.x = 18.0;
-        for (col, lbl, bytes) in [(c_chats, "聊天存储空间", stats.chats_bytes), (c_wt, "工作树", 0), (c_plg, "插件与扩展", stats.plugins_bytes), (c_oth, "其他", stats.other_bytes)] {
+        for (col, lbl, bytes) in [
+            (c_chats, "聊天存储空间", stats.chats_bytes),
+            (c_wt, "工作树", 0),
+            (c_plg, "插件与扩展", stats.plugins_bytes),
+            (c_oth, "其他", stats.other_bytes),
+        ] {
             ui.horizontal(|ui| {
                 let (dr, _) = ui.allocate_exact_size(Vec2::splat(10.0), Sense::hover());
                 ui.painter().circle_filled(dr.center(), 4.5, col);
                 ui.vertical(|ui| {
                     ui.label(RichText::new(lbl).size(11.8).color(pal.text_secondary));
-                    ui.label(RichText::new(format_bytes(bytes)).size(11.2).color(pal.text_muted));
+                    ui.label(
+                        RichText::new(format_bytes(bytes))
+                            .size(11.2)
+                            .color(pal.text_muted),
+                    );
                 });
             });
         }
     });
     ui.add_space(10.0);
-    if ui.add(egui::Button::new(RichText::new(if st.storage_breakdown_open { "▼ 聊天存储空间占用明细" } else { "▶ 聊天存储空间占用明细" }).size(12.2).color(pal.text_emphasis)).frame(false)).clicked() {
+    if ui
+        .add(
+            egui::Button::new(
+                RichText::new(if st.storage_breakdown_open {
+                    "▼ 聊天存储空间占用明细"
+                } else {
+                    "▶ 聊天存储空间占用明细"
+                })
+                .size(12.2)
+                .color(pal.text_emphasis),
+            )
+            .frame(false),
+        )
+        .clicked()
+    {
         st.storage_breakdown_open = !st.storage_breakdown_open;
     }
     if st.storage_breakdown_open {
         ui.add_space(4.0);
-        ui.label(RichText::new(format!("~/.claw/sessions 文件数：{}", stats.session_files)).size(12.0).color(pal.text_secondary));
+        ui.label(
+            RichText::new(format!("~/.claw/sessions 文件数：{}", stats.session_files))
+                .size(12.0)
+                .color(pal.text_secondary),
+        );
     }
     ui.add_space(22.0);
     section_header(ui, "各文件夹的存储用量", pal);
@@ -2870,53 +4147,116 @@ fn page_data_controls(
     pal: &Palette,
     actions: &mut Vec<CodexSettingsAction>,
 ) {
-    page_header(ui, "数据管理", "管理你的聊天历史记录，并选择 Claw Code 如何使用你的数据", pal);
+    page_header(
+        ui,
+        "数据管理",
+        "管理你的聊天历史记录，并选择 Claw Code 如何使用你的数据",
+        pal,
+    );
     hairline(ui, pal);
-    setting_row(ui, "共享链接", "查看你创建的聊天分享链接", pal, |ui| {
-        if soft_pill_button(ui, "管理", pal) {
-            actions.push(CodexSettingsAction::Toast("本地模式未创建任何共享链接".to_owned()));
-        }
-    });
-    if toggle_row(ui, "为所有用户改进模型", "设置是否将聊天内容用于模型训练（默认关闭）", &mut st.prefs.data_improve_model, pal) {
-        st.dirty = true;
-    }
-    if toggle_row(ui, "工作模式网络访问", "允许执行任务时访问互联网", &mut st.prefs.data_work_network, pal) {
-        st.dirty = true;
-    }
-    setting_row(ui, "已归档的聊天", "查看或恢复你已归档的聊天", pal, |ui| {
-        if soft_pill_button(ui, "打开", pal) {
-            st.tab = CodexSettingsTab::ArchivedChats;
-        }
-    });
-    setting_row(ui, "归档所有聊天", "将所有聊天移至“已归档的聊天”", pal, |ui| {
-        if soft_pill_button(ui, "归档所有聊天", pal) {
-            st.show_archive_all_confirm = true;
-        }
-    });
-    setting_row(ui, "删除所有聊天", "永久删除本地聊天数据", pal, |ui| {
-        if danger_pill_button(ui, "删除所有聊天", pal) {
-            actions.push(CodexSettingsAction::Toast("安全保护：请先在已归档页面逐条确认删除".to_owned()));
-        }
-    });
-    setting_row(ui, "导出数据", "将全部本地配置与会话索引打包至 ~/Downloads/claw-backup.json", pal, |ui| {
-        if soft_pill_button(ui, "导出备份", pal) {
-            match export_claw_backup() {
-                Ok(p) => {
-                    actions.push(CodexSettingsAction::Toast(format!("已导出 {}", p.display())));
-                    actions.push(CodexSettingsAction::RevealPath(p.display().to_string()));
-                }
-                Err(e) => actions.push(CodexSettingsAction::Toast(format!("导出失败：{e}"))),
+    setting_row(
+        ui,
+        "共享链接",
+        "查看你创建的聊天分享链接",
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "管理", pal) {
+                actions.push(CodexSettingsAction::Toast(
+                    "本地模式未创建任何共享链接".to_owned(),
+                ));
             }
-        }
-    });
-    setting_row(ui, "广告设置", "查看广告偏好设置与活动记录", pal, |ui| {
-        if soft_pill_button(ui, "打开", pal) {
-            st.tab = CodexSettingsTab::Ads;
-        }
-    });
+        },
+    );
+    if toggle_row(
+        ui,
+        "为所有用户改进模型",
+        "设置是否将聊天内容用于模型训练（默认关闭）",
+        &mut st.prefs.data_improve_model,
+        pal,
+    ) {
+        st.dirty = true;
+    }
+    if toggle_row(
+        ui,
+        "工作模式网络访问",
+        "允许执行任务时访问互联网",
+        &mut st.prefs.data_work_network,
+        pal,
+    ) {
+        st.dirty = true;
+    }
+    setting_row(
+        ui,
+        "已归档的聊天",
+        "查看或恢复你已归档的聊天",
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "打开", pal) {
+                st.tab = CodexSettingsTab::ArchivedChats;
+            }
+        },
+    );
+    setting_row(
+        ui,
+        "归档所有聊天",
+        "将所有聊天移至“已归档的聊天”",
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "归档所有聊天", pal) {
+                st.show_archive_all_confirm = true;
+            }
+        },
+    );
+    setting_row(
+        ui,
+        "删除所有聊天",
+        "永久删除本地聊天数据",
+        pal,
+        |ui| {
+            if danger_pill_button(ui, "删除所有聊天", pal) {
+                actions.push(CodexSettingsAction::Toast(
+                    "安全保护：请先在已归档页面逐条确认删除".to_owned(),
+                ));
+            }
+        },
+    );
+    setting_row(
+        ui,
+        "导出数据",
+        "将全部本地配置与会话索引打包至 ~/Downloads/claw-backup.json",
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "导出备份", pal) {
+                match export_claw_backup() {
+                    Ok(p) => {
+                        actions.push(CodexSettingsAction::Toast(format!(
+                            "已导出 {}",
+                            p.display()
+                        )));
+                        actions.push(CodexSettingsAction::RevealPath(p.display().to_string()));
+                    }
+                    Err(e) => actions.push(CodexSettingsAction::Toast(format!("导出失败：{e}"))),
+                }
+            }
+        },
+    );
+    setting_row(
+        ui,
+        "广告设置",
+        "查看广告偏好设置与活动记录",
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "打开", pal) {
+                st.tab = CodexSettingsTab::Ads;
+            }
+        },
+    );
 }
 
-#[expect(clippy::too_many_arguments, reason = "plugin page needs live lists + icon store")]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "plugin page needs live lists + icon store"
+)]
 fn page_plugins(
     ui: &mut Ui,
     st: &mut CodexSettingsState,
@@ -2927,22 +4267,30 @@ fn page_plugins(
     pal: &Palette,
     actions: &mut Vec<CodexSettingsAction>,
 ) {
-    page_header_with_right(ui, "插件", "管理插件、技能和 MCP（直连 claw plugins / skills / settings.json）", pal, |ui| {
-        if dark_pill_button(ui, "添加", pal) {
-            if st.plugin_cat == 2 {
-                st.show_add_mcp = !st.show_add_mcp;
-            } else {
-                st.show_add_plugin = !st.show_add_plugin;
+    page_header_with_right(
+        ui,
+        "插件",
+        "管理插件、技能和 MCP（直连 claw plugins / skills / settings.json）",
+        pal,
+        |ui| {
+            if dark_pill_button(ui, "添加", pal) {
+                if st.plugin_cat == 2 {
+                    st.show_add_mcp = !st.show_add_mcp;
+                } else {
+                    st.show_add_plugin = !st.show_add_plugin;
+                }
             }
-        }
-        if soft_pill_button(ui, "刷新", pal) {
-            st.discovered_mcps = Some(scan_claw_mcp_servers(&snap.cwd));
-            actions.push(CodexSettingsAction::RefreshPlugins);
-        }
-        if pill_button(ui, "浏览目录", pal) {
-            actions.push(CodexSettingsAction::RevealPath(home_dir().join(".claw/plugins").display().to_string()));
-        }
-    });
+            if soft_pill_button(ui, "刷新", pal) {
+                st.discovered_mcps = Some(scan_claw_mcp_servers(&snap.cwd));
+                actions.push(CodexSettingsAction::RefreshPlugins);
+            }
+            if pill_button(ui, "浏览目录", pal) {
+                actions.push(CodexSettingsAction::RevealPath(
+                    home_dir().join(".claw/plugins").display().to_string(),
+                ));
+            }
+        },
+    );
 
     let mcps = st.discovered_mcps.clone().unwrap_or_default();
     let market_plugins = st.market_plugins_local.clone().unwrap_or_default();
@@ -2964,7 +4312,13 @@ fn page_plugins(
             .inner_margin(Margin::same(12))
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
-                    codex_input(ui, &mut st.new_plugin_spec, "输入插件名或路径...", 320.0, pal);
+                    codex_input(
+                        ui,
+                        &mut st.new_plugin_spec,
+                        "输入插件名或路径...",
+                        320.0,
+                        pal,
+                    );
                     if dark_pill_button(ui, "安装", pal) {
                         let spec = st.new_plugin_spec.trim().to_owned();
                         if !spec.is_empty() {
@@ -2994,7 +4348,9 @@ fn page_plugins(
                                 st.new_mcp_name.clear();
                                 st.new_mcp_cmd.clear();
                                 st.show_add_mcp = false;
-                                actions.push(CodexSettingsAction::Toast("已写入 ~/.claw/settings.json".to_owned()));
+                                actions.push(CodexSettingsAction::Toast(
+                                    "已写入 ~/.claw/settings.json".to_owned(),
+                                ));
                             }
                             Err(e) => actions.push(CodexSettingsAction::Toast(e)),
                         }
@@ -3009,7 +4365,11 @@ fn page_plugins(
         0 => {
             if plugins.is_empty() {
                 ui.add_space(16.0);
-                ui.label(RichText::new("未检测到已安装插件").size(12.8).color(pal.text_muted));
+                ui.label(
+                    RichText::new("未检测到已安装插件")
+                        .size(12.8)
+                        .color(pal.text_muted),
+                );
             }
             for p in plugins {
                 let mut en = p.enabled;
@@ -3021,12 +4381,19 @@ fn page_plugins(
                     ui.vertical(|ui| {
                         ui.set_max_width((ui.available_width() - 100.0).max(160.0));
                         ui.label(strong_text(&p.name, 13.2, pal.text_emphasis));
-                        ui.label(RichText::new(&p.description).size(12.0).color(pal.text_secondary));
+                        ui.label(
+                            RichText::new(&p.description)
+                                .size(12.0)
+                                .color(pal.text_secondary),
+                        );
                     });
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         ui.label(RichText::new("›").size(15.0).color(pal.text_muted));
                         if ios_toggle(ui, &mut en, pal) {
-                            actions.push(CodexSettingsAction::TogglePlugin { name: p.name.clone(), enabled: en });
+                            actions.push(CodexSettingsAction::TogglePlugin {
+                                name: p.name.clone(),
+                                enabled: en,
+                            });
                         }
                     });
                 });
@@ -3037,7 +4404,11 @@ fn page_plugins(
         2 => {
             if mcps.is_empty() {
                 ui.add_space(16.0);
-                ui.label(RichText::new("尚未配置 MCP 服务器（点击右上角“添加”写入 settings.json）").size(12.6).color(pal.text_muted));
+                ui.label(
+                    RichText::new("尚未配置 MCP 服务器（点击右上角“添加”写入 settings.json）")
+                        .size(12.6)
+                        .color(pal.text_muted),
+                );
             }
             for m in mcps {
                 ui.add_space(12.0);
@@ -3046,8 +4417,17 @@ fn page_plugins(
                     paint_official_logo(ui, icons, ic, 30.0, pal);
                     ui.add_space(10.0);
                     ui.vertical(|ui| {
-                        ui.label(strong_text(format!("{} · {}", m.name, m.source), 13.2, pal.text_emphasis));
-                        ui.label(RichText::new(&m.command).size(11.8).monospace().color(pal.text_secondary));
+                        ui.label(strong_text(
+                            format!("{} · {}", m.name, m.source),
+                            13.2,
+                            pal.text_emphasis,
+                        ));
+                        ui.label(
+                            RichText::new(&m.command)
+                                .size(11.8)
+                                .monospace()
+                                .color(pal.text_secondary),
+                        );
                     });
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if pink_trash_button(ui, pal) {
@@ -3070,7 +4450,11 @@ fn page_plugins(
                     ui.vertical(|ui| {
                         ui.set_max_width((ui.available_width() - 100.0).max(160.0));
                         ui.label(strong_text(&sk.title, 13.2, pal.text_emphasis));
-                        ui.label(RichText::new(&sk.subtitle).size(12.0).color(pal.text_secondary));
+                        ui.label(
+                            RichText::new(&sk.subtitle)
+                                .size(12.0)
+                                .color(pal.text_secondary),
+                        );
                     });
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if soft_pill_button(ui, "查看", pal) && !sk.path.is_empty() {
@@ -3101,8 +4485,20 @@ fn page_plugins(
                     .inner_margin(Margin::same(12))
                     .show(ui, |ui| {
                         ui.horizontal(|ui| {
-                            codex_input(ui, &mut st.new_market_name, "名称 (如 rust-tools)", 140.0, pal);
-                            codex_input(ui, &mut st.new_market_source, "owner/repo、Git URL 或本地目录", 260.0, pal);
+                            codex_input(
+                                ui,
+                                &mut st.new_market_name,
+                                "名称 (如 rust-tools)",
+                                140.0,
+                                pal,
+                            );
+                            codex_input(
+                                ui,
+                                &mut st.new_market_source,
+                                "owner/repo、Git URL 或本地目录",
+                                260.0,
+                                pal,
+                            );
                             codex_input(ui, &mut st.new_market_ref, "分支 (可选)", 90.0, pal);
                             if dark_pill_button(ui, "保存", pal) {
                                 let name = st.new_market_name.trim().to_owned();
@@ -3115,9 +4511,11 @@ fn page_plugins(
                                         sparse: String::new(),
                                         enabled: true,
                                     });
-                                    let _ = sync_marketplaces_to_settings(&st.prefs.ext.marketplaces);
-                                    st.market_plugins_local =
-                                        Some(scan_local_marketplace_plugins(&st.prefs.ext.marketplaces));
+                                    let _ =
+                                        sync_marketplaces_to_settings(&st.prefs.ext.marketplaces);
+                                    st.market_plugins_local = Some(scan_local_marketplace_plugins(
+                                        &st.prefs.ext.marketplaces,
+                                    ));
                                     st.new_market_name.clear();
                                     st.new_market_source.clear();
                                     st.new_market_ref.clear();
@@ -3152,11 +4550,20 @@ fn page_plugins(
                             } else {
                                 format!("{} @ {}", m.source, m.git_ref)
                             };
-                            ui.label(RichText::new(sub).size(11.6).monospace().color(pal.text_secondary));
+                            ui.label(
+                                RichText::new(sub)
+                                    .size(11.6)
+                                    .monospace()
+                                    .color(pal.text_secondary),
+                            );
                             if let Some(res) = sync_res {
                                 match res {
-                                    Ok(msg) => ui.label(RichText::new(msg).size(11.2).color(pal.add)),
-                                    Err(msg) => ui.label(RichText::new(msg).size(11.2).color(pal.del)),
+                                    Ok(msg) => {
+                                        ui.label(RichText::new(msg).size(11.2).color(pal.add))
+                                    }
+                                    Err(msg) => {
+                                        ui.label(RichText::new(msg).size(11.2).color(pal.del))
+                                    }
                                 };
                             }
                         });
@@ -3189,16 +4596,29 @@ fn page_plugins(
             }
             if !market_plugins.is_empty() {
                 ui.add_space(18.0);
-                section_header(ui, "已发现的市场插件（agent-plugins.org / plugin.json）", pal);
+                section_header(
+                    ui,
+                    "已发现的市场插件（agent-plugins.org / plugin.json）",
+                    pal,
+                );
                 for mp in market_plugins {
                     ui.add_space(10.0);
                     ui.horizontal(|ui| {
-                        let ic = resolve_official_icon(&mp.name, &mp.description, BrandIcon::Plugin);
+                        let ic =
+                            resolve_official_icon(&mp.name, &mp.description, BrandIcon::Plugin);
                         paint_official_logo(ui, icons, ic, 28.0, pal);
                         ui.add_space(10.0);
                         ui.vertical(|ui| {
-                            ui.label(strong_text(format!("{} · {}", mp.name, mp.marketplace), 12.8, pal.text_emphasis));
-                            ui.label(RichText::new(&mp.description).size(11.6).color(pal.text_secondary));
+                            ui.label(strong_text(
+                                format!("{} · {}", mp.name, mp.marketplace),
+                                12.8,
+                                pal.text_emphasis,
+                            ));
+                            ui.label(
+                                RichText::new(&mp.description)
+                                    .size(11.6)
+                                    .color(pal.text_secondary),
+                            );
                         });
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                             if soft_pill_button(ui, "安装", pal) {
@@ -3216,7 +4636,11 @@ fn page_plugins(
         }
         _ => {
             ui.add_space(18.0);
-            ui.label(RichText::new("此分类暂无本地条目").size(12.8).color(pal.text_muted));
+            ui.label(
+                RichText::new("此分类暂无本地条目")
+                    .size(12.8)
+                    .color(pal.text_muted),
+            );
         }
     }
 }
@@ -3227,20 +4651,45 @@ fn page_passwords(
     pal: &Palette,
     actions: &mut Vec<CodexSettingsAction>,
 ) {
-    page_header(ui, "密码", "默认密码管理器设置（安全保护：绝不读取或展示任何明文密码）", pal);
-    if dropdown_row(ui, "pwd-mgr", "默认密码管理器", "选择用于自动填充凭据的管理器", &mut st.prefs.default_password_mgr, &["系统钥匙串", "1Password", "Bitwarden", "已禁用"], pal) {
+    page_header(
+        ui,
+        "密码",
+        "默认密码管理器设置（安全保护：绝不读取或展示任何明文密码）",
+        pal,
+    );
+    if dropdown_row(
+        ui,
+        "pwd-mgr",
+        "默认密码管理器",
+        "选择用于自动填充凭据的管理器",
+        &mut st.prefs.default_password_mgr,
+        &["系统钥匙串", "1Password", "Bitwarden", "已禁用"],
+        pal,
+    ) {
         st.dirty = true;
     }
-    setting_row(ui, "状态", "仅管理本地引用，不导出明文凭据", pal, |ui| {
-        if soft_pill_button(ui, "刷新", pal) {
-            actions.push(CodexSettingsAction::Toast("密码库保持锁定，未读取任何条目".to_owned()));
-        }
-    });
+    setting_row(
+        ui,
+        "状态",
+        "仅管理本地引用，不导出明文凭据",
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "刷新", pal) {
+                actions.push(CodexSettingsAction::Toast(
+                    "密码库保持锁定，未读取任何条目".to_owned(),
+                ));
+            }
+        },
+    );
     ui.add_space(16.0);
     codex_search_pill(ui, &mut st.password_search, "搜索密码", pal, None);
     ui.add_space(28.0);
     ui.vertical_centered(|ui| {
-        ui.label(RichText::new("未保存任何明文密码").size(13.0).color(pal.text_muted));
+        ui.label(
+            RichText::new("未保存任何明文密码")
+                .size(13.0)
+                .color(pal.text_muted),
+        );
     });
 }
 
@@ -3251,33 +4700,81 @@ fn page_accessibility(
     pal: &Palette,
     actions: &mut Vec<CodexSettingsAction>,
 ) {
-    page_header(ui, "无障碍", "调整对比度、字号、减少动态效果与键盘导航辅助选项", pal);
+    page_header(
+        ui,
+        "无障碍",
+        "调整对比度、字号、减少动态效果与键盘导航辅助选项",
+        pal,
+    );
     section_header(ui, "视觉与动效", pal);
     let mut hc_on = st.prefs.high_contrast == "开启";
-    if toggle_row(ui, "高对比度模式", "提高边框、分隔线与次要文本对比度（实时生效）", &mut hc_on, pal) {
+    if toggle_row(
+        ui,
+        "高对比度模式",
+        "提高边框、分隔线与次要文本对比度（实时生效）",
+        &mut hc_on,
+        pal,
+    ) {
         st.prefs.high_contrast = if hc_on { "开启" } else { "关闭" }.to_owned();
         st.dirty = true;
     }
     let mut reduce_motion = !snap.prefs.enable_animations;
-    if toggle_row(ui, "减少动态效果", "禁用侧边栏滑入与工作台阻尼动画（实时生效）", &mut reduce_motion, pal) {
+    if toggle_row(
+        ui,
+        "减少动态效果",
+        "禁用侧边栏滑入与工作台阻尼动画（实时生效）",
+        &mut reduce_motion,
+        pal,
+    ) {
         actions.push(CodexSettingsAction::ToggleAnimations(!reduce_motion));
     }
-    setting_row(ui, "全局正文字号", "实时缩放对话与设置界面的文字大小", pal, |ui| {
-        let mut fs = snap.prefs.font_size as f32;
-        ui.allocate_ui_with_layout(Vec2::new(180.0, 24.0), Layout::left_to_right(Align::Center), |ui| {
-            ui.spacing_mut().slider_width = 116.0;
-            if ui.add(egui::Slider::new(&mut fs, 11.0..=18.0).step_by(0.5)).changed() {
-                actions.push(CodexSettingsAction::SetFontSize(fs));
-            }
-        });
-    });
-    if toggle_row(ui, "高可见度焦点环", "键盘导航时突出当前聚焦控件", &mut st.prefs.ext.a11y_focus_ring, pal) {
+    setting_row(
+        ui,
+        "全局正文字号",
+        "实时缩放对话与设置界面的文字大小",
+        pal,
+        |ui| {
+            let mut fs = snap.prefs.font_size as f32;
+            ui.allocate_ui_with_layout(
+                Vec2::new(180.0, 24.0),
+                Layout::left_to_right(Align::Center),
+                |ui| {
+                    ui.spacing_mut().slider_width = 116.0;
+                    if ui
+                        .add(egui::Slider::new(&mut fs, 11.0..=18.0).step_by(0.5))
+                        .changed()
+                    {
+                        actions.push(CodexSettingsAction::SetFontSize(fs));
+                    }
+                },
+            );
+        },
+    );
+    if toggle_row(
+        ui,
+        "高可见度焦点环",
+        "键盘导航时突出当前聚焦控件",
+        &mut st.prefs.ext.a11y_focus_ring,
+        pal,
+    ) {
         st.dirty = true;
     }
-    if toggle_row(ui, "等宽差异视图", "代码差异始终使用 SF Mono 等宽字体对齐", &mut st.prefs.ext.a11y_monospace_diff, pal) {
+    if toggle_row(
+        ui,
+        "等宽差异视图",
+        "代码差异始终使用 SF Mono 等宽字体对齐",
+        &mut st.prefs.ext.a11y_monospace_diff,
+        pal,
+    ) {
         st.dirty = true;
     }
-    if toggle_row(ui, "屏幕阅读器语义提示", "为图标按钮补充详细无障碍描述", &mut st.prefs.ext.a11y_screen_reader_hints, pal) {
+    if toggle_row(
+        ui,
+        "屏幕阅读器语义提示",
+        "为图标按钮补充详细无障碍描述",
+        &mut st.prefs.ext.a11y_screen_reader_hints,
+        pal,
+    ) {
         st.dirty = true;
     }
 }
@@ -3299,16 +4796,32 @@ fn page_permissions(
                     &st.prefs.ext.default_permissions,
                     &st.prefs.ext.permission_profiles,
                 ) {
-                    Ok(()) => actions.push(CodexSettingsAction::Toast("已写入权限配置至 ~/.claw/settings.json".to_owned())),
+                    Ok(()) => actions.push(CodexSettingsAction::Toast(
+                        "已写入权限配置至 ~/.claw/settings.json".to_owned(),
+                    )),
                     Err(e) => actions.push(CodexSettingsAction::Toast(e)),
                 }
             }
         },
     );
-    let ids: Vec<String> = st.prefs.ext.permission_profiles.iter().map(|p| p.id.clone()).collect();
+    let ids: Vec<String> = st
+        .prefs
+        .ext
+        .permission_profiles
+        .iter()
+        .map(|p| p.id.clone())
+        .collect();
     let id_refs: Vec<&str> = ids.iter().map(String::as_str).collect();
     if !id_refs.is_empty()
-        && dropdown_row(ui, "perm-default", "默认权限档案 (default_permissions)", "新会话默认套用的权限配置", &mut st.prefs.ext.default_permissions, &id_refs, pal)
+        && dropdown_row(
+            ui,
+            "perm-default",
+            "默认权限档案 (default_permissions)",
+            "新会话默认套用的权限配置",
+            &mut st.prefs.ext.default_permissions,
+            &id_refs,
+            pal,
+        )
     {
         st.dirty = true;
     }
@@ -3319,10 +4832,18 @@ fn page_permissions(
         for (i, p) in st.prefs.ext.permission_profiles.iter().enumerate() {
             let act = st.selected_perm_idx == i;
             let resp = ui.add(
-                egui::Button::new(RichText::new(&p.id).size(12.2).color(if act { Color32::WHITE } else { pal.text_emphasis }))
-                    .fill(if act { Color32::from_rgb(0x18, 0x18, 0x1B) } else { pal.surface_secondary })
-                    .corner_radius(CornerRadius::same(12))
-                    .min_size(Vec2::new(0.0, 28.0)),
+                egui::Button::new(RichText::new(&p.id).size(12.2).color(if act {
+                    Color32::WHITE
+                } else {
+                    pal.text_emphasis
+                }))
+                .fill(if act {
+                    Color32::from_rgb(0x18, 0x18, 0x1B)
+                } else {
+                    pal.surface_secondary
+                })
+                .corner_radius(CornerRadius::same(12))
+                .min_size(Vec2::new(0.0, 28.0)),
             );
             if resp.clicked() {
                 st.selected_perm_idx = i;
@@ -3332,7 +4853,10 @@ fn page_permissions(
         if soft_pill_button(ui, "+ 新建", pal) {
             let id = st.new_perm_id.trim().to_owned();
             if !id.is_empty() && !st.prefs.ext.permission_profiles.iter().any(|p| p.id == id) {
-                st.prefs.ext.permission_profiles.push(PermissionProfile { id, ..PermissionProfile::default() });
+                st.prefs.ext.permission_profiles.push(PermissionProfile {
+                    id,
+                    ..PermissionProfile::default()
+                });
                 st.selected_perm_idx = st.prefs.ext.permission_profiles.len() - 1;
                 st.new_perm_id.clear();
                 st.dirty = true;
@@ -3343,55 +4867,121 @@ fn page_permissions(
     if st.selected_perm_idx >= st.prefs.ext.permission_profiles.len() {
         st.selected_perm_idx = 0;
     }
-    if let Some(prof) = st.prefs.ext.permission_profiles.get_mut(st.selected_perm_idx) {
-        if dropdown_row(ui, "perm-files", "文件访问 (files)", "控制读/写/禁止访问", &mut prof.files_access, &["read", "write", "none"], pal) {
+    if let Some(prof) = st
+        .prefs
+        .ext
+        .permission_profiles
+        .get_mut(st.selected_perm_idx)
+    {
+        if dropdown_row(
+            ui,
+            "perm-files",
+            "文件访问 (files)",
+            "控制读/写/禁止访问",
+            &mut prof.files_access,
+            &["read", "write", "none"],
+            pal,
+        ) {
             st.dirty = true;
         }
-        if dropdown_row(ui, "perm-net", "网络策略 (network)", "默认允许或拒绝出站网络", &mut prof.network_access, &["deny", "allow"], pal) {
+        if dropdown_row(
+            ui,
+            "perm-net",
+            "网络策略 (network)",
+            "默认允许或拒绝出站网络",
+            &mut prof.network_access,
+            &["deny", "allow"],
+            pal,
+        ) {
             st.dirty = true;
         }
-        if toggle_row(ui, "允许本地端口绑定 (allow_local_binding)", "允许调试服务监听 127.0.0.1", &mut prof.allow_local_binding, pal) {
+        if toggle_row(
+            ui,
+            "允许本地端口绑定 (allow_local_binding)",
+            "允许调试服务监听 127.0.0.1",
+            &mut prof.allow_local_binding,
+            pal,
+        ) {
             st.dirty = true;
         }
-        if toggle_row(ui, "允许 MITM 代理检查 (mitm)", "用于授权抓包与协议调试", &mut prof.mitm, pal) {
+        if toggle_row(
+            ui,
+            "允许 MITM 代理检查 (mitm)",
+            "用于授权抓包与协议调试",
+            &mut prof.mitm,
+            pal,
+        ) {
             st.dirty = true;
         }
-        if dropdown_row(ui, "perm-cred", "凭据访问 (credentials)", "控制敏感凭证/钥匙串访问策略", &mut prof.credentials_policy, &["deny", "ask", "allow"], pal) {
+        if dropdown_row(
+            ui,
+            "perm-cred",
+            "凭据访问 (credentials)",
+            "控制敏感凭证/钥匙串访问策略",
+            &mut prof.credentials_policy,
+            &["deny", "ask", "allow"],
+            pal,
+        ) {
             st.dirty = true;
         }
-        setting_row(ui, "允许域名 (network.domains)", "逗号分隔域名白名单", pal, |ui| {
-            codex_input(ui, &mut st.new_perm_domain, "api.github.com", 180.0, pal);
-            if soft_pill_button(ui, "添加", pal) {
-                let d = st.new_perm_domain.trim().to_owned();
-                if !d.is_empty() && !prof.network_domains.contains(&d) {
-                    prof.network_domains.push(d);
-                    st.new_perm_domain.clear();
-                    st.dirty = true;
+        setting_row(
+            ui,
+            "允许域名 (network.domains)",
+            "逗号分隔域名白名单",
+            pal,
+            |ui| {
+                codex_input(ui, &mut st.new_perm_domain, "api.github.com", 180.0, pal);
+                if soft_pill_button(ui, "添加", pal) {
+                    let d = st.new_perm_domain.trim().to_owned();
+                    if !d.is_empty() && !prof.network_domains.contains(&d) {
+                        prof.network_domains.push(d);
+                        st.new_perm_domain.clear();
+                        st.dirty = true;
+                    }
                 }
-            }
-        });
+            },
+        );
         if !prof.network_domains.is_empty() {
-            ui.label(RichText::new(format!("白名单：{}", prof.network_domains.join(", "))).size(11.6).monospace().color(pal.text_secondary));
+            ui.label(
+                RichText::new(format!("白名单：{}", prof.network_domains.join(", ")))
+                    .size(11.6)
+                    .monospace()
+                    .color(pal.text_secondary),
+            );
         }
-        setting_row(ui, "工作区根目录 (workspace_roots)", "授权此档案访问的目录", pal, |ui| {
-            codex_input(ui, &mut st.new_perm_root, "/path/to/repo", 180.0, pal);
-            if soft_pill_button(ui, "添加", pal) {
-                let r = st.new_perm_root.trim().to_owned();
-                if !r.is_empty() && !prof.workspace_roots.contains(&r) {
-                    prof.workspace_roots.push(r);
-                    st.new_perm_root.clear();
-                    st.dirty = true;
+        setting_row(
+            ui,
+            "工作区根目录 (workspace_roots)",
+            "授权此档案访问的目录",
+            pal,
+            |ui| {
+                codex_input(ui, &mut st.new_perm_root, "/path/to/repo", 180.0, pal);
+                if soft_pill_button(ui, "添加", pal) {
+                    let r = st.new_perm_root.trim().to_owned();
+                    if !r.is_empty() && !prof.workspace_roots.contains(&r) {
+                        prof.workspace_roots.push(r);
+                        st.new_perm_root.clear();
+                        st.dirty = true;
+                    }
                 }
-            }
-        });
+            },
+        );
         if !prof.workspace_roots.is_empty() {
-            ui.label(RichText::new(format!("根目录：{}", prof.workspace_roots.join(", "))).size(11.6).monospace().color(pal.text_secondary));
+            ui.label(
+                RichText::new(format!("根目录：{}", prof.workspace_roots.join(", ")))
+                    .size(11.6)
+                    .monospace()
+                    .color(pal.text_secondary),
+            );
         }
     }
     if st.prefs.ext.permission_profiles.len() > 1 {
         ui.add_space(10.0);
         if danger_pill_button(ui, "删除当前档案", pal) {
-            st.prefs.ext.permission_profiles.remove(st.selected_perm_idx);
+            st.prefs
+                .ext
+                .permission_profiles
+                .remove(st.selected_perm_idx);
             st.selected_perm_idx = 0;
             st.dirty = true;
         }
@@ -3408,7 +4998,11 @@ fn page_features(
     page_header_with_right(
         ui,
         "实验功能",
-        &format!("提取的核心 Feature Flags（{} / {} 已启用 · 同步写入 ~/.claw/settings.json）", enabled_count, FEATURE_FLAGS.len()),
+        &format!(
+            "提取的核心 Feature Flags（{} / {} 已启用 · 同步写入 ~/.claw/settings.json）",
+            enabled_count,
+            FEATURE_FLAGS.len()
+        ),
         pal,
         |ui| {
             if soft_pill_button(ui, "全部重置", pal) {
@@ -3417,11 +5011,19 @@ fn page_features(
                 }
                 let _ = sync_features_to_settings(&st.prefs.ext.features);
                 st.dirty = true;
-                actions.push(CodexSettingsAction::Toast("已重置全部 Feature Flags".to_owned()));
+                actions.push(CodexSettingsAction::Toast(
+                    "已重置全部 Feature Flags".to_owned(),
+                ));
             }
         },
     );
-    codex_search_pill(ui, &mut st.feature_search, "搜索特性开关 (如 guardian / multi_agent / proxy)", pal, None);
+    codex_search_pill(
+        ui,
+        &mut st.feature_search,
+        "搜索特性开关 (如 guardian / multi_agent / proxy)",
+        pal,
+        None,
+    );
     ui.add_space(12.0);
     dark_cat_pills(ui, &mut st.feature_cat, FEATURE_CATEGORIES, pal);
     ui.add_space(14.0);
@@ -3434,7 +5036,12 @@ fn page_features(
     let q = st.feature_search.trim().to_ascii_lowercase();
     let mut changed = false;
     for def in FEATURE_FLAGS {
-        let on = st.prefs.ext.features.entry(def.key.to_owned()).or_insert(def.default_on);
+        let on = st
+            .prefs
+            .ext
+            .features
+            .entry(def.key.to_owned())
+            .or_insert(def.default_on);
         if active_cat == "已开启" && !*on {
             continue;
         }
@@ -3447,7 +5054,13 @@ fn page_features(
         {
             continue;
         }
-        if toggle_row(ui, def.label, &format!("{} · {}", def.category, def.desc), on, pal) {
+        if toggle_row(
+            ui,
+            def.label,
+            &format!("{} · {}", def.category, def.desc),
+            on,
+            pal,
+        ) {
             changed = true;
         }
     }
@@ -3534,7 +5147,9 @@ fn page_mcp_servers(
                                 st.discovered_mcps = None;
                                 st.mc_status = None;
                                 keep_open = false;
-                                actions.push(CodexSettingsAction::Toast("已保存 MCP 服务器配置".to_owned()));
+                                actions.push(CodexSettingsAction::Toast(
+                                    "已保存 MCP 服务器配置".to_owned(),
+                                ));
                             }
                             Err(e) => actions.push(CodexSettingsAction::Toast(e)),
                         }
@@ -3554,13 +5169,21 @@ fn page_mcp_servers(
     let list = st.ext_mcps.clone().unwrap_or_default();
     if list.is_empty() {
         ui.add_space(16.0);
-        ui.label(RichText::new("暂无 MCP 服务器，点击右上角“新增 MCP”添加。").size(12.6).color(pal.text_muted));
+        ui.label(
+            RichText::new("暂无 MCP 服务器，点击右上角“新增 MCP”添加。")
+                .size(12.6)
+                .color(pal.text_muted),
+        );
         return;
     }
     for srv in list {
         ui.add_space(12.0);
         ui.horizontal(|ui| {
-            let extra = if srv.url.is_empty() { &srv.command } else { &srv.url };
+            let extra = if srv.url.is_empty() {
+                &srv.command
+            } else {
+                &srv.url
+            };
             let ic = resolve_official_icon(&srv.name, extra, BrandIcon::Mcp);
             paint_official_logo(ui, icons, ic, 32.0, pal);
             ui.add_space(10.0);
@@ -3577,7 +5200,12 @@ fn page_mcp_servers(
                 } else {
                     format!("{} {}", srv.command, srv.args)
                 };
-                ui.label(RichText::new(detail).size(11.6).monospace().color(pal.text_secondary));
+                ui.label(
+                    RichText::new(detail)
+                        .size(11.6)
+                        .monospace()
+                        .color(pal.text_secondary),
+                );
                 ui.label(
                     RichText::new(format!(
                         "超时: 启动 {}s / 工具 {}s{}",
@@ -3627,73 +5255,160 @@ fn page_debug(
     actions: &mut Vec<CodexSettingsAction>,
 ) {
     let hooks_count = st.discovered_hooks.as_ref().map_or(0, Vec::len);
-    let mcps_count = st.ext_mcps.as_ref().or(None).map_or_else(
-        || st.discovered_mcps.as_ref().map_or(0, Vec::len),
-        Vec::len,
-    );
-    page_header_with_right(ui, "调试与日志", "运行诊断、遥测导出（[analytics] / [feedback] / [otel]）与本地日志路径", pal, |ui| {
-        if dark_pill_button(ui, "导出诊断报告", pal) {
-            match export_diagnostics_bundle(&DiagnosticsInput {
-                server_version: &snap.server_version,
-                cwd: &snap.cwd,
-                rss_mb: snap.rss_mb,
-                plugins_count,
-                skills_count,
-                hooks_count,
-                mcps_count,
-                ext: &st.prefs.ext,
-            }) {
-                Ok(p) => {
-                    actions.push(CodexSettingsAction::Toast(format!("已导出 {}", p.display())));
-                    actions.push(CodexSettingsAction::RevealPath(p.display().to_string()));
+    let mcps_count = st
+        .ext_mcps
+        .as_ref()
+        .or(None)
+        .map_or_else(|| st.discovered_mcps.as_ref().map_or(0, Vec::len), Vec::len);
+    page_header_with_right(
+        ui,
+        "调试与日志",
+        "运行诊断、遥测导出（[analytics] / [feedback] / [otel]）与本地日志路径",
+        pal,
+        |ui| {
+            if dark_pill_button(ui, "导出诊断报告", pal) {
+                match export_diagnostics_bundle(&DiagnosticsInput {
+                    server_version: &snap.server_version,
+                    cwd: &snap.cwd,
+                    rss_mb: snap.rss_mb,
+                    plugins_count,
+                    skills_count,
+                    hooks_count,
+                    mcps_count,
+                    ext: &st.prefs.ext,
+                }) {
+                    Ok(p) => {
+                        actions.push(CodexSettingsAction::Toast(format!(
+                            "已导出 {}",
+                            p.display()
+                        )));
+                        actions.push(CodexSettingsAction::RevealPath(p.display().to_string()));
+                    }
+                    Err(e) => actions.push(CodexSettingsAction::Toast(e)),
                 }
-                Err(e) => actions.push(CodexSettingsAction::Toast(e)),
             }
-        }
-    });
+        },
+    );
     section_header(ui, "运行时快照", pal);
     setting_row(ui, "CLI / ACP 版本", &snap.server_version, pal, |ui| {
-        ui.label(RichText::new(if snap.connected { "已连接" } else { "未连接" }).size(12.0).color(if snap.connected { pal.add } else { pal.del }));
+        ui.label(
+            RichText::new(if snap.connected {
+                "已连接"
+            } else {
+                "未连接"
+            })
+            .size(12.0)
+            .color(if snap.connected { pal.add } else { pal.del }),
+        );
     });
-    setting_row(ui, "进程内存 (RSS)", &format!("{:.1} MB", snap.rss_mb), pal, |ui| {
-        keycap_chip(ui, &format!("插件 {plugins_count} · 技能 {skills_count}"), pal);
-    });
-    setting_row(ui, "当前会话", if snap.session_id.is_empty() { "无" } else { &snap.session_id }, pal, |ui| {
-        if !snap.session_id.is_empty() && soft_pill_button(ui, "复制 ID", pal) {
-            actions.push(CodexSettingsAction::CopyText(snap.session_id.clone(), "已复制会话 ID".to_owned()));
-        }
-    });
+    setting_row(
+        ui,
+        "进程内存 (RSS)",
+        &format!("{:.1} MB", snap.rss_mb),
+        pal,
+        |ui| {
+            keycap_chip(
+                ui,
+                &format!("插件 {plugins_count} · 技能 {skills_count}"),
+                pal,
+            );
+        },
+    );
+    setting_row(
+        ui,
+        "当前会话",
+        if snap.session_id.is_empty() {
+            "无"
+        } else {
+            &snap.session_id
+        },
+        pal,
+        |ui| {
+            if !snap.session_id.is_empty() && soft_pill_button(ui, "复制 ID", pal) {
+                actions.push(CodexSettingsAction::CopyText(
+                    snap.session_id.clone(),
+                    "已复制会话 ID".to_owned(),
+                ));
+            }
+        },
+    );
     ui.add_space(18.0);
     section_header(ui, "遥测、反馈与 OTel", pal);
-    if toggle_row(ui, "匿名使用分析 ([analytics])", "默认关闭，不向外部上传遥测", &mut st.prefs.ext.analytics_enabled, pal) {
+    if toggle_row(
+        ui,
+        "匿名使用分析 ([analytics])",
+        "默认关闭，不向外部上传遥测",
+        &mut st.prefs.ext.analytics_enabled,
+        pal,
+    ) {
         st.dirty = true;
     }
-    if toggle_row(ui, "产品反馈上传 ([feedback])", "默认关闭", &mut st.prefs.ext.feedback_enabled, pal) {
+    if toggle_row(
+        ui,
+        "产品反馈上传 ([feedback])",
+        "默认关闭",
+        &mut st.prefs.ext.feedback_enabled,
+        pal,
+    ) {
         st.dirty = true;
     }
-    if toggle_row(ui, "回放追踪 ([rollout_trace])", "记录详细工具执行轨迹", &mut st.prefs.ext.rollout_trace_enabled, pal) {
+    if toggle_row(
+        ui,
+        "回放追踪 ([rollout_trace])",
+        "记录详细工具执行轨迹",
+        &mut st.prefs.ext.rollout_trace_enabled,
+        pal,
+    ) {
         st.dirty = true;
     }
-    if dropdown_row(ui, "dbg-otel", "OTel 导出器 ([otel])", "选择 OpenTelemetry 导出方式", &mut st.prefs.ext.otel_exporter, &["none", "otlp-http", "otlp-grpc", "stdout"], pal) {
+    if dropdown_row(
+        ui,
+        "dbg-otel",
+        "OTel 导出器 ([otel])",
+        "选择 OpenTelemetry 导出方式",
+        &mut st.prefs.ext.otel_exporter,
+        &["none", "otlp-http", "otlp-grpc", "stdout"],
+        pal,
+    ) {
         st.dirty = true;
     }
-    setting_row(ui, "OTel Endpoint", "例如 http://127.0.0.1:4318", pal, |ui| {
-        if codex_input(ui, &mut st.prefs.ext.otel_endpoint, "留空禁用", 230.0, pal) {
-            st.dirty = true;
-        }
-    });
+    setting_row(
+        ui,
+        "OTel Endpoint",
+        "例如 http://127.0.0.1:4318",
+        pal,
+        |ui| {
+            if codex_input(ui, &mut st.prefs.ext.otel_endpoint, "留空禁用", 230.0, pal) {
+                st.dirty = true;
+            }
+        },
+    );
     ui.add_space(18.0);
     section_header(ui, "存储路径", pal);
-    setting_row(ui, "日志目录 (log_dir)", &st.prefs.ext.log_dir, pal, |ui| {
-        if soft_pill_button(ui, "打开目录", pal) {
-            actions.push(CodexSettingsAction::RevealPath(st.prefs.ext.log_dir.clone()));
-        }
-    });
-    setting_row(ui, "SQLite 目录 (sqlite_home)", "留空使用默认 ~/.claw/", pal, |ui| {
-        if codex_input(ui, &mut st.prefs.ext.sqlite_home, "~/.claw/", 210.0, pal) {
-            st.dirty = true;
-        }
-    });
+    setting_row(
+        ui,
+        "日志目录 (log_dir)",
+        &st.prefs.ext.log_dir,
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "打开目录", pal) {
+                actions.push(CodexSettingsAction::RevealPath(
+                    st.prefs.ext.log_dir.clone(),
+                ));
+            }
+        },
+    );
+    setting_row(
+        ui,
+        "SQLite 目录 (sqlite_home)",
+        "留空使用默认 ~/.claw/",
+        pal,
+        |ui| {
+            if codex_input(ui, &mut st.prefs.ext.sqlite_home, "~/.claw/", 210.0, pal) {
+                st.dirty = true;
+            }
+        },
+    );
 }
 
 fn page_computer_control(
@@ -3754,7 +5469,11 @@ fn page_computer_control(
                     ui.add_space(2.0);
                     ui.horizontal(|ui| {
                         let (dr, _) = ui.allocate_exact_size(Vec2::splat(8.0), Sense::hover());
-                        let dot_col = if mc.driver_installed { pal.add } else { pal.del };
+                        let dot_col = if mc.driver_installed {
+                            pal.add
+                        } else {
+                            pal.del
+                        };
                         ui.painter().circle_filled(dr.center(), 3.4, dot_col);
                         let status_txt = if mc.driver_installed {
                             if mc.mcp_registered {
@@ -3765,7 +5484,11 @@ fn page_computer_control(
                         } else {
                             "未检测到 antigravity-macos-driver"
                         };
-                        ui.label(RichText::new(status_txt).size(12.0).color(pal.text_secondary));
+                        ui.label(
+                            RichText::new(status_txt)
+                                .size(12.0)
+                                .color(pal.text_secondary),
+                        );
                     });
                 });
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -3903,7 +5626,10 @@ fn page_computer_control(
             ui.vertical(|ui| {
                 ui.label(strong_text(&prof.name, 13.0, pal.text_emphasis));
                 let meta = if prof.recommended_max_depth > 0 {
-                    format!("{} · 命中 {} 次 · 深度 {}", prof.bundle_id, prof.hits, prof.recommended_max_depth)
+                    format!(
+                        "{} · 命中 {} 次 · 深度 {}",
+                        prof.bundle_id, prof.hits, prof.recommended_max_depth
+                    )
                 } else {
                     format!("{} · 命中 {} 次", prof.bundle_id, prof.hits)
                 };
@@ -3971,17 +5697,48 @@ fn page_computer_control(
 }
 
 fn page_app_snapshots(ui: &mut Ui, st: &mut CodexSettingsState, pal: &Palette) {
-    page_header(ui, "应用快照", "选择将当前活动窗口的应用快照发送到哪里", pal);
-    ui.label(RichText::new("应用快照包含视觉和文本内容，包括滚动到屏幕外的文本。").size(12.6).color(pal.text_secondary));
+    page_header(
+        ui,
+        "应用快照",
+        "选择将当前活动窗口的应用快照发送到哪里",
+        pal,
+    );
+    ui.label(
+        RichText::new("应用快照包含视觉和文本内容，包括滚动到屏幕外的文本。")
+            .size(12.6)
+            .color(pal.text_secondary),
+    );
     ui.add_space(16.0);
     section_header(ui, "发送目标", pal);
-    if dropdown_row(ui, "snap-beh", "Claw Code · 行为", "截取最前端窗口后的默认动作", &mut st.prefs.snapshot_behavior, &["自动", "仅附加到当前聊天", "新建聊天并附加"], pal) {
+    if dropdown_row(
+        ui,
+        "snap-beh",
+        "Claw Code · 行为",
+        "截取最前端窗口后的默认动作",
+        &mut st.prefs.snapshot_behavior,
+        &["自动", "仅附加到当前聊天", "新建聊天并附加"],
+        pal,
+    ) {
         st.dirty = true;
     }
-    if dropdown_row(ui, "snap-hk", "Claw Code · 快捷键", "触发应用快照的快捷方式", &mut st.prefs.snapshot_hotkey, &["两个 Command 键", "⌃⇧4", "⌥⌘4", "未分配"], pal) {
+    if dropdown_row(
+        ui,
+        "snap-hk",
+        "Claw Code · 快捷键",
+        "触发应用快照的快捷方式",
+        &mut st.prefs.snapshot_hotkey,
+        &["两个 Command 键", "⌃⇧4", "⌥⌘4", "未分配"],
+        pal,
+    ) {
         st.dirty = true;
     }
-    if toggle_row(ui, "播放音效", "截取窗口时播放提示音", &mut st.prefs.snapshot_sound, pal) {
+    if toggle_row(
+        ui,
+        "播放音效",
+        "截取窗口时播放提示音",
+        &mut st.prefs.snapshot_sound,
+        pal,
+    ) {
         st.dirty = true;
     }
 }
@@ -3996,12 +5753,27 @@ fn page_browser(
     ui.horizontal(|ui| {
         let (ir, _) = ui.allocate_exact_size(Vec2::splat(36.0), Sense::hover());
         let st_ic = Stroke::new(1.5, pal.text_emphasis);
-        ui.painter().rect_stroke(ir.shrink(5.0), CornerRadius::same(6), st_ic, egui::StrokeKind::Middle);
-        ui.painter().line_segment([Pos2::new(ir.center().x - 4.0, ir.center().y - 1.0), Pos2::new(ir.center().x + 5.0, ir.center().y + 5.0)], st_ic);
+        ui.painter().rect_stroke(
+            ir.shrink(5.0),
+            CornerRadius::same(6),
+            st_ic,
+            egui::StrokeKind::Middle,
+        );
+        ui.painter().line_segment(
+            [
+                Pos2::new(ir.center().x - 4.0, ir.center().y - 1.0),
+                Pos2::new(ir.center().x + 5.0, ir.center().y + 5.0),
+            ],
+            st_ic,
+        );
         ui.add_space(8.0);
         ui.vertical(|ui| {
             ui.label(strong_text("浏览器", 13.8, pal.text_emphasis));
-            ui.label(RichText::new("允许 Claw Code 控制内置浏览器").size(12.2).color(pal.text_secondary));
+            ui.label(
+                RichText::new("允许 Claw Code 控制内置浏览器")
+                    .size(12.2)
+                    .color(pal.text_secondary),
+            );
         });
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             if ios_toggle(ui, &mut st.prefs.browser_enabled, pal) {
@@ -4012,42 +5784,108 @@ fn page_browser(
     ui.add_space(22.0);
     section_header_with_right(ui, "常规", pal, |ui| {
         if soft_pill_button(ui, "导入…", pal) {
-            actions.push(CodexSettingsAction::Toast("未检测到可导入的内置浏览器数据".to_owned()));
+            actions.push(CodexSettingsAction::Toast(
+                "未检测到可导入的内置浏览器数据".to_owned(),
+            ));
         }
     });
-    if dropdown_row(ui, "br-local-url", "本地 URL 打开位置", "本地开发站点默认打开位置", &mut st.prefs.browser_local_url_open, &["默认浏览器", "内置浏览器", "Chrome"], pal) {
+    if dropdown_row(
+        ui,
+        "br-local-url",
+        "本地 URL 打开位置",
+        "本地开发站点默认打开位置",
+        &mut st.prefs.browser_local_url_open,
+        &["默认浏览器", "内置浏览器", "Chrome"],
+        pal,
+    ) {
         st.dirty = true;
     }
-    if toggle_row(ui, "显示完整 URL", "在地址栏显示路径、查询参数和片段", &mut st.prefs.browser_show_full_url, pal) {
+    if toggle_row(
+        ui,
+        "显示完整 URL",
+        "在地址栏显示路径、查询参数和片段",
+        &mut st.prefs.browser_show_full_url,
+        pal,
+    ) {
         st.dirty = true;
     }
-    setting_row(ui, "浏览数据", "清除缓存、历史记录和网站数据", pal, |ui| {
-        if soft_pill_button(ui, "清除浏览数据", pal) {
-            actions.push(CodexSettingsAction::Toast("已清除本地浏览偏好缓存".to_owned()));
-        }
-    });
-    if dropdown_row(ui, "br-annot", "批注截图", "截图可帮助更准确理解批注，但会增加 Token 用量", &mut st.prefs.browser_annot_shot, &["始终包含", "按需询问", "从不包含"], pal) {
+    setting_row(
+        ui,
+        "浏览数据",
+        "清除缓存、历史记录和网站数据",
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "清除浏览数据", pal) {
+                actions.push(CodexSettingsAction::Toast(
+                    "已清除本地浏览偏好缓存".to_owned(),
+                ));
+            }
+        },
+    );
+    if dropdown_row(
+        ui,
+        "br-annot",
+        "批注截图",
+        "截图可帮助更准确理解批注，但会增加 Token 用量",
+        &mut st.prefs.browser_annot_shot,
+        &["始终包含", "按需询问", "从不包含"],
+        pal,
+    ) {
         st.dirty = true;
     }
-    if toggle_row(ui, "Global Privacy Control (GPC)", "请求网站不要出售或共享你的个人信息", &mut st.prefs.browser_gpc, pal) {
+    if toggle_row(
+        ui,
+        "Global Privacy Control (GPC)",
+        "请求网站不要出售或共享你的个人信息",
+        &mut st.prefs.browser_gpc,
+        pal,
+    ) {
         st.dirty = true;
     }
     ui.add_space(18.0);
     section_header(ui, "下载", pal);
-    setting_row(ui, "下载位置", &st.prefs.browser_download_dir, pal, |ui| {
-        if soft_pill_button(ui, "打开", pal) {
-            actions.push(CodexSettingsAction::RevealPath(st.prefs.browser_download_dir.clone()));
-        }
-    });
-    if toggle_row(ui, "下载前询问保存位置", "对发起的下载显示保存对话框", &mut st.prefs.browser_ask_download, pal) {
+    setting_row(
+        ui,
+        "下载位置",
+        &st.prefs.browser_download_dir,
+        pal,
+        |ui| {
+            if soft_pill_button(ui, "打开", pal) {
+                actions.push(CodexSettingsAction::RevealPath(
+                    st.prefs.browser_download_dir.clone(),
+                ));
+            }
+        },
+    );
+    if toggle_row(
+        ui,
+        "下载前询问保存位置",
+        "对发起的下载显示保存对话框",
+        &mut st.prefs.browser_ask_download,
+        pal,
+    ) {
         st.dirty = true;
     }
     ui.add_space(18.0);
     section_header(ui, "浏览器权限", pal);
-    if dropdown_row(ui, "br-hist", "历史记录", "选择是否允许访问浏览器历史记录", &mut st.prefs.browser_history_access, &["仅当前会话", "始终允许", "拒绝"], pal) {
+    if dropdown_row(
+        ui,
+        "br-hist",
+        "历史记录",
+        "选择是否允许访问浏览器历史记录",
+        &mut st.prefs.browser_history_access,
+        &["仅当前会话", "始终允许", "拒绝"],
+        pal,
+    ) {
         st.dirty = true;
     }
-    if toggle_row(ui, "默认使用网站工具", "允许发现并调用网站提供的工具（包括 WebMCP）", &mut st.prefs.browser_site_tools_default, pal) {
+    if toggle_row(
+        ui,
+        "默认使用网站工具",
+        "允许发现并调用网站提供的工具（包括 WebMCP）",
+        &mut st.prefs.browser_site_tools_default,
+        pal,
+    ) {
         st.dirty = true;
     }
     ui.add_space(18.0);
@@ -4063,7 +5901,10 @@ fn page_browser(
             if dark_pill_button(ui, "保存", pal) {
                 let p = st.new_site_pattern.trim().to_owned();
                 if !p.is_empty() {
-                    st.prefs.browser_site_perms.push(SitePermEntry { pattern: p, ..SitePermEntry::default() });
+                    st.prefs.browser_site_perms.push(SitePermEntry {
+                        pattern: p,
+                        ..SitePermEntry::default()
+                    });
                     st.new_site_pattern.clear();
                     st.show_add_site_perm = false;
                     st.dirty = true;
@@ -4077,20 +5918,36 @@ fn page_browser(
         ui.horizontal(|ui| {
             ui.label(strong_text(&row.pattern, 12.6, pal.text_emphasis));
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                for (salt, val) in [("sp-tools", &mut row.site_tools), ("sp-cdp", &mut row.cdp), ("sp-up", &mut row.upload), ("sp-dl", &mut row.download), ("sp-br", &mut row.browse)] {
+                for (salt, val) in [
+                    ("sp-tools", &mut row.site_tools),
+                    ("sp-cdp", &mut row.cdp),
+                    ("sp-up", &mut row.upload),
+                    ("sp-dl", &mut row.download),
+                    ("sp-br", &mut row.browse),
+                ] {
                     if pill_dropdown(ui, (salt, i), val, perm_opts, pal) {
                         st.dirty = true;
                     }
                 }
             });
         });
-        ui.label(RichText::new("列顺序（左→右）：浏览 / 下载 / 上传 / 调试 CDP / 网站工具").size(10.8).color(pal.text_muted));
+        ui.label(
+            RichText::new("列顺序（左→右）：浏览 / 下载 / 上传 / 调试 CDP / 网站工具")
+                .size(10.8)
+                .color(pal.text_muted),
+        );
         ui.add_space(8.0);
         hairline(ui, pal);
     }
     ui.add_space(18.0);
     section_header(ui, "开发者模式", pal);
-    if toggle_row(ui, "启用完整 CDP 访问权限", "风险升高：允许检查并控制敏感的浏览器内部功能。", &mut st.prefs.browser_full_cdp, pal) {
+    if toggle_row(
+        ui,
+        "启用完整 CDP 访问权限",
+        "风险升高：允许检查并控制敏感的浏览器内部功能。",
+        &mut st.prefs.browser_full_cdp,
+        pal,
+    ) {
         st.dirty = true;
     }
 }
@@ -4102,17 +5959,45 @@ fn page_cloud_computer(
     actions: &mut Vec<CodexSettingsAction>,
 ) {
     page_header(ui, "云电脑", "管理云端浏览设置和已保存的网站 Cookie", pal);
-    local_note(ui, "Claw Code 为本地桌面客户端，默认不运行云电脑沙箱。", pal);
+    local_note(
+        ui,
+        "Claw Code 为本地桌面客户端，默认不运行云电脑沙箱。",
+        pal,
+    );
     section_header(ui, "常规", pal);
-    setting_row(ui, "云端 Cookie", "移除云电脑会话保存的 Cookie", pal, |ui| {
-        if danger_pill_button(ui, "全部清除", pal) {
-            actions.push(CodexSettingsAction::Toast("本地版无云电脑 Cookie".to_owned()));
-        }
-    });
-    if dropdown_row(ui, "cc-auth", "网站授权", "打开网站前是否征求你的同意", &mut st.prefs.cloud_site_auth, &["每次询问", "自动允许", "始终拒绝"], pal) {
+    setting_row(
+        ui,
+        "云端 Cookie",
+        "移除云电脑会话保存的 Cookie",
+        pal,
+        |ui| {
+            if danger_pill_button(ui, "全部清除", pal) {
+                actions.push(CodexSettingsAction::Toast(
+                    "本地版无云电脑 Cookie".to_owned(),
+                ));
+            }
+        },
+    );
+    if dropdown_row(
+        ui,
+        "cc-auth",
+        "网站授权",
+        "打开网站前是否征求你的同意",
+        &mut st.prefs.cloud_site_auth,
+        &["每次询问", "自动允许", "始终拒绝"],
+        pal,
+    ) {
         st.dirty = true;
     }
-    if dropdown_row(ui, "cc-otp", "电子邮箱验证码", "填入已连接邮箱中的验证码前是否询问", &mut st.prefs.cloud_email_otp, &["每次询问", "始终拒绝"], pal) {
+    if dropdown_row(
+        ui,
+        "cc-otp",
+        "电子邮箱验证码",
+        "填入已连接邮箱中的验证码前是否询问",
+        &mut st.prefs.cloud_email_otp,
+        &["每次询问", "始终拒绝"],
+        pal,
+    ) {
         st.dirty = true;
     }
 }
@@ -4125,16 +6010,24 @@ fn page_hooks(
     pal: &Palette,
     actions: &mut Vec<CodexSettingsAction>,
 ) {
-    page_header_with_right(ui, "钩子", "通过 settings.json 管理生命周期钩子（支持实时增删写入）", pal, |ui| {
-        if dark_pill_button(ui, "添加钩子", pal) {
-            st.show_add_hook = !st.show_add_hook;
-        }
-        if soft_pill_button(ui, "重新加载钩子", pal) {
-            st.discovered_hooks = Some(scan_claw_hooks(&snap.cwd));
-            st.hooks_cwd = snap.cwd.clone();
-            actions.push(CodexSettingsAction::Toast("已重新扫描本地 hooks 配置".to_owned()));
-        }
-    });
+    page_header_with_right(
+        ui,
+        "钩子",
+        "通过 settings.json 管理生命周期钩子（支持实时增删写入）",
+        pal,
+        |ui| {
+            if dark_pill_button(ui, "添加钩子", pal) {
+                st.show_add_hook = !st.show_add_hook;
+            }
+            if soft_pill_button(ui, "重新加载钩子", pal) {
+                st.discovered_hooks = Some(scan_claw_hooks(&snap.cwd));
+                st.hooks_cwd = snap.cwd.clone();
+                actions.push(CodexSettingsAction::Toast(
+                    "已重新扫描本地 hooks 配置".to_owned(),
+                ));
+            }
+        },
+    );
     if st.show_add_hook {
         egui::Frame::NONE
             .fill(pal.surface_secondary)
@@ -4142,8 +6035,26 @@ fn page_hooks(
             .inner_margin(Margin::same(12))
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
-                    pill_dropdown(ui, "new-hook-ev", &mut st.new_hook_event, &["PreToolUse", "PostToolUse", "SessionStart", "Stop", "Notification"], pal);
-                    codex_input(ui, &mut st.new_hook_cmd, "Shell 命令，如 echo ok", 300.0, pal);
+                    pill_dropdown(
+                        ui,
+                        "new-hook-ev",
+                        &mut st.new_hook_event,
+                        &[
+                            "PreToolUse",
+                            "PostToolUse",
+                            "SessionStart",
+                            "Stop",
+                            "Notification",
+                        ],
+                        pal,
+                    );
+                    codex_input(
+                        ui,
+                        &mut st.new_hook_cmd,
+                        "Shell 命令，如 echo ok",
+                        300.0,
+                        pal,
+                    );
                     if dark_pill_button(ui, "保存", pal) {
                         let p = home_dir().join(".claw/settings.json");
                         match upsert_claw_hook(&p, &st.new_hook_event, &st.new_hook_cmd) {
@@ -4151,7 +6062,9 @@ fn page_hooks(
                                 st.discovered_hooks = Some(scan_claw_hooks(&snap.cwd));
                                 st.new_hook_cmd.clear();
                                 st.show_add_hook = false;
-                                actions.push(CodexSettingsAction::Toast("已写入 ~/.claw/settings.json".to_owned()));
+                                actions.push(CodexSettingsAction::Toast(
+                                    "已写入 ~/.claw/settings.json".to_owned(),
+                                ));
                             }
                             Err(e) => actions.push(CodexSettingsAction::Toast(e)),
                         }
@@ -4164,11 +6077,17 @@ fn page_hooks(
     let hooks = st.discovered_hooks.clone().unwrap_or_default();
     if hooks.is_empty() {
         let user_cfg = home_dir().join(".claw/settings.json").display().to_string();
-        setting_row(ui, "用户配置", "当前未配置生命周期钩子", pal, |ui| {
-            if soft_pill_button(ui, "打开配置", pal) {
-                actions.push(CodexSettingsAction::OpenFile(user_cfg));
-            }
-        });
+        setting_row(
+            ui,
+            "用户配置",
+            "当前未配置生命周期钩子",
+            pal,
+            |ui| {
+                if soft_pill_button(ui, "打开配置", pal) {
+                    actions.push(CodexSettingsAction::OpenFile(user_cfg));
+                }
+            },
+        );
     } else {
         for h in hooks {
             ui.add_space(12.0);
@@ -4176,8 +6095,17 @@ fn page_hooks(
                 paint_official_logo(ui, icons, BrandIcon::Hook, 28.0, pal);
                 ui.add_space(10.0);
                 ui.vertical(|ui| {
-                    ui.label(strong_text(format!("{} · {}", h.source, h.event), 13.2, pal.text_emphasis));
-                    ui.label(RichText::new(&h.command).size(11.8).monospace().color(pal.text_secondary));
+                    ui.label(strong_text(
+                        format!("{} · {}", h.source, h.event),
+                        13.2,
+                        pal.text_emphasis,
+                    ));
+                    ui.label(
+                        RichText::new(&h.command)
+                            .size(11.8)
+                            .monospace()
+                            .color(pal.text_secondary),
+                    );
                 });
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     if pink_trash_button(ui, pal) {
@@ -4202,7 +6130,12 @@ fn page_model_providers(
     pal: &Palette,
     actions: &mut Vec<CodexSettingsAction>,
 ) {
-    page_header(ui, "模型提供商与网关", "将 Claw Code 连接到模型提供商或本地网关（仅检测环境变量是否存在，绝不显示密钥）", pal);
+    page_header(
+        ui,
+        "模型提供商与网关",
+        "将 Claw Code 连接到模型提供商或本地网关（仅检测环境变量是否存在，绝不显示密钥）",
+        pal,
+    );
     section_header_with_right(ui, "提供商与网关", pal, |ui| {
         if dark_pill_button(ui, "添加", pal) {
             st.show_add_provider = !st.show_add_provider;
@@ -4222,13 +6155,30 @@ fn page_model_providers(
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
                     codex_input(ui, &mut st.new_prov_name, "名称", 130.0, pal);
-                    pill_dropdown(ui, "new-prov-kind", &mut st.new_prov_kind, &["OpenAI 兼容", "Anthropic 兼容", "Ollama"], pal);
-                    codex_input(ui, &mut st.new_prov_url, "http://127.0.0.1:8080/v1", 230.0, pal);
+                    pill_dropdown(
+                        ui,
+                        "new-prov-kind",
+                        &mut st.new_prov_kind,
+                        &["OpenAI 兼容", "Anthropic 兼容", "Ollama"],
+                        pal,
+                    );
+                    codex_input(
+                        ui,
+                        &mut st.new_prov_url,
+                        "http://127.0.0.1:8080/v1",
+                        230.0,
+                        pal,
+                    );
                     if dark_pill_button(ui, "保存", pal) {
                         let name = st.new_prov_name.trim().to_owned();
                         let url = st.new_prov_url.trim().to_owned();
                         if !name.is_empty() && !url.is_empty() {
-                            st.prefs.custom_providers.push(CustomProviderEntry { name, base_url: url, kind: st.new_prov_kind.clone(), enabled: true });
+                            st.prefs.custom_providers.push(CustomProviderEntry {
+                                name,
+                                base_url: url,
+                                kind: st.new_prov_kind.clone(),
+                                enabled: true,
+                            });
                             st.new_prov_name.clear();
                             st.show_add_provider = false;
                             st.dirty = true;
@@ -4248,12 +6198,28 @@ fn page_model_providers(
             ui.add_space(10.0);
             ui.vertical(|ui| {
                 ui.label(strong_text(env.name, 13.2, pal.text_emphasis));
-                ui.label(RichText::new(env.subtitle).size(11.8).color(pal.text_secondary));
+                ui.label(
+                    RichText::new(env.subtitle)
+                        .size(11.8)
+                        .color(pal.text_secondary),
+                );
             });
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 let (dr, _) = ui.allocate_exact_size(Vec2::splat(10.0), Sense::hover());
-                ui.painter().circle_filled(dr.center(), 4.0, if env.configured { pal.add } else { pal.text_muted });
-                ui.label(RichText::new(&env.detail).size(12.0).color(pal.text_secondary));
+                ui.painter().circle_filled(
+                    dr.center(),
+                    4.0,
+                    if env.configured {
+                        pal.add
+                    } else {
+                        pal.text_muted
+                    },
+                );
+                ui.label(
+                    RichText::new(&env.detail)
+                        .size(12.0)
+                        .color(pal.text_secondary),
+                );
             });
         });
         ui.add_space(12.0);
@@ -4270,7 +6236,11 @@ fn page_model_providers(
             ui.add_space(10.0);
             ui.vertical(|ui| {
                 ui.label(strong_text(&cp.name, 13.2, pal.text_emphasis));
-                ui.label(RichText::new(format!("{} · {}", cp.kind, cp.base_url)).size(11.8).color(pal.text_secondary));
+                ui.label(
+                    RichText::new(format!("{} · {}", cp.kind, cp.base_url))
+                        .size(11.8)
+                        .color(pal.text_secondary),
+                );
             });
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if pink_trash_button(ui, pal) {
@@ -4305,13 +6275,31 @@ fn page_model_providers(
 fn page_connections(ui: &mut Ui, st: &mut CodexSettingsState, ssh_hosts: &[String], pal: &Palette) {
     page_header(ui, "连接", "管理本机远程控制与 ~/.ssh/config 主机", pal);
     section_header(ui, "连接", pal);
-    if toggle_row(ui, "控制这台 Mac", "", &mut st.prefs.conn_control_this_mac, pal) {
+    if toggle_row(
+        ui,
+        "控制这台 Mac",
+        "",
+        &mut st.prefs.conn_control_this_mac,
+        pal,
+    ) {
         st.dirty = true;
     }
-    if toggle_row(ui, "控制其他设备", "", &mut st.prefs.conn_control_others, pal) {
+    if toggle_row(
+        ui,
+        "控制其他设备",
+        "",
+        &mut st.prefs.conn_control_others,
+        pal,
+    ) {
         st.dirty = true;
     }
-    if toggle_row(ui, "SSH", "读取本机 ~/.ssh/config 中的远端开发环境", &mut st.prefs.conn_ssh, pal) {
+    if toggle_row(
+        ui,
+        "SSH",
+        "读取本机 ~/.ssh/config 中的远端开发环境",
+        &mut st.prefs.conn_ssh,
+        pal,
+    ) {
         st.dirty = true;
     }
     ui.add_space(18.0);
@@ -4337,7 +6325,11 @@ fn page_connections(ui: &mut Ui, st: &mut CodexSettingsState, ssh_hosts: &[Strin
     }
     if ssh_hosts.is_empty() && st.prefs.conn_allowed_devices.is_empty() {
         ui.add_space(12.0);
-        ui.label(RichText::new("尚未发现 SSH 主机或已授权设备").size(12.4).color(pal.text_muted));
+        ui.label(
+            RichText::new("尚未发现 SSH 主机或已授权设备")
+                .size(12.4)
+                .color(pal.text_muted),
+        );
     } else {
         for h in ssh_hosts {
             setting_row(ui, h, "来自 ~/.ssh/config", pal, |ui| {
@@ -4365,13 +6357,29 @@ fn page_code_review(
     pal: &Palette,
     actions: &mut Vec<CodexSettingsAction>,
 ) {
-    page_header(ui, "代码审查", "选择 Claw Code 如何审查你的代码仓库中的变更", pal);
-    soft_tab_pills(ui, &mut st.review_tab, &["偏好设置", "审查智能体", "代码导航"], pal);
+    page_header(
+        ui,
+        "代码审查",
+        "选择 Claw Code 如何审查你的代码仓库中的变更",
+        pal,
+    );
+    soft_tab_pills(
+        ui,
+        &mut st.review_tab,
+        &["偏好设置", "审查智能体", "代码导航"],
+        pal,
+    );
     ui.add_space(18.0);
     match st.review_tab {
         0 => {
             section_header_with_right(ui, "代码仓库", pal, |ui| {
-                if pill_dropdown(ui, "cr-git-prov", &mut st.prefs.review_git_provider, &["GitHub", "GitLab", "Gitea", "本地 Git"], pal) {
+                if pill_dropdown(
+                    ui,
+                    "cr-git-prov",
+                    &mut st.prefs.review_git_provider,
+                    &["GitHub", "GitLab", "Gitea", "本地 Git"],
+                    pal,
+                ) {
                     st.dirty = true;
                 }
             });
@@ -4379,36 +6387,72 @@ fn page_code_review(
             codex_search_pill(ui, &mut st.review_repo_search, "搜索代码仓库", pal, None);
             if !st.git_info.1.is_empty() {
                 ui.add_space(10.0);
-                setting_row(ui, &st.git_info.1, &format!("当前分支：{}", st.git_info.0), pal, |ui| {
-                    if soft_pill_button(ui, "打开差异审查", pal) {
-                        actions.push(CodexSettingsAction::OpenReviewPage);
-                    }
-                });
+                setting_row(
+                    ui,
+                    &st.git_info.1,
+                    &format!("当前分支：{}", st.git_info.0),
+                    pal,
+                    |ui| {
+                        if soft_pill_button(ui, "打开差异审查", pal) {
+                            actions.push(CodexSettingsAction::OpenReviewPage);
+                        }
+                    },
+                );
             }
             ui.add_space(18.0);
             section_header(ui, "个人偏好", pal);
-            if toggle_row(ui, "自动代码审查", "若仓库配置与个人偏好不同，以仓库配置为准", &mut st.prefs.review_auto, pal) {
+            if toggle_row(
+                ui,
+                "自动代码审查",
+                "若仓库配置与个人偏好不同，以仓库配置为准",
+                &mut st.prefs.review_auto,
+                pal,
+            ) {
                 st.dirty = true;
             }
-            if dropdown_row(ui, "cr-trigger", "审核触发条件", "选择何时审查 Pull Request", &mut st.prefs.review_trigger, &["打开 PR 时", "每次推送后", "手动触发"], pal) {
+            if dropdown_row(
+                ui,
+                "cr-trigger",
+                "审核触发条件",
+                "选择何时审查 Pull Request",
+                &mut st.prefs.review_trigger,
+                &["打开 PR 时", "每次推送后", "手动触发"],
+                pal,
+            ) {
                 st.dirty = true;
             }
-            if toggle_row(ui, "全面代码审查", "继续查找结果，直到不再发现新问题", &mut st.prefs.review_thorough, pal) {
+            if toggle_row(
+                ui,
+                "全面代码审查",
+                "继续查找结果，直到不再发现新问题",
+                &mut st.prefs.review_thorough,
+                pal,
+            ) {
                 st.dirty = true;
             }
         }
         1 => {
             section_header(ui, "审查智能体", pal);
-            setting_row(ui, "本地 Git 差异审查", "立即打开主界面“代码审查”页查看 diff", pal, |ui| {
-                if soft_pill_button(ui, "打开代码审查", pal) {
-                    actions.push(CodexSettingsAction::OpenReviewPage);
-                }
-            });
+            setting_row(
+                ui,
+                "本地 Git 差异审查",
+                "立即打开主界面“代码审查”页查看 diff",
+                pal,
+                |ui| {
+                    if soft_pill_button(ui, "打开代码审查", pal) {
+                        actions.push(CodexSettingsAction::OpenReviewPage);
+                    }
+                },
+            );
         }
         _ => {
             section_header(ui, "代码导航", pal);
             ui.add_space(10.0);
-            ui.label(RichText::new("可配合工作台文件树与符号搜索使用。").size(12.6).color(pal.text_secondary));
+            ui.label(
+                RichText::new("可配合工作台文件树与符号搜索使用。")
+                    .size(12.6)
+                    .color(pal.text_secondary),
+            );
         }
     }
 }
@@ -4416,42 +6460,114 @@ fn page_code_review(
 fn page_git(ui: &mut Ui, st: &mut CodexSettingsState, pal: &Palette) {
     page_header(ui, "Git", "选择应用与你的 Git 代码仓库的交互方式", pal);
     if !st.git_info.0.is_empty() {
-        local_note(ui, &format!("当前仓库分支：{}  ·  远端：{}", st.git_info.0, if st.git_info.1.is_empty() { "未配置" } else { &st.git_info.1 }), pal);
+        local_note(
+            ui,
+            &format!(
+                "当前仓库分支：{}  ·  远端：{}",
+                st.git_info.0,
+                if st.git_info.1.is_empty() {
+                    "未配置"
+                } else {
+                    &st.git_info.1
+                }
+            ),
+            pal,
+        );
     }
     hairline(ui, pal);
-    setting_row(ui, "分支前缀", "Claw Code 创建新分支时使用的前缀", pal, |ui| {
-        if codex_input(ui, &mut st.prefs.git_branch_prefix, "claw/", 170.0, pal) {
-            st.dirty = true;
-        }
-    });
-    setting_row(ui, "Pull Request 合并方法", "选择合并 Pull Request 的默认方式", pal, |ui| {
-        if soft_segmented(ui, &mut st.prefs.git_pr_merge_method, &["合并", "压缩合并"], pal) {
-            st.dirty = true;
-        }
-    });
-    if toggle_row(ui, "始终强制推送", "推送时使用 --force-with-lease", &mut st.prefs.git_force_push, pal) {
+    setting_row(
+        ui,
+        "分支前缀",
+        "Claw Code 创建新分支时使用的前缀",
+        pal,
+        |ui| {
+            if codex_input(ui, &mut st.prefs.git_branch_prefix, "claw/", 170.0, pal) {
+                st.dirty = true;
+            }
+        },
+    );
+    setting_row(
+        ui,
+        "Pull Request 合并方法",
+        "选择合并 Pull Request 的默认方式",
+        pal,
+        |ui| {
+            if soft_segmented(
+                ui,
+                &mut st.prefs.git_pr_merge_method,
+                &["合并", "压缩合并"],
+                pal,
+            ) {
+                st.dirty = true;
+            }
+        },
+    );
+    if toggle_row(
+        ui,
+        "始终强制推送",
+        "推送时使用 --force-with-lease",
+        &mut st.prefs.git_force_push,
+        pal,
+    ) {
         st.dirty = true;
     }
-    if toggle_row(ui, "创建草稿 Pull Request", "创建 PR 时默认使用草稿状态", &mut st.prefs.git_draft_pr, pal) {
+    if toggle_row(
+        ui,
+        "创建草稿 Pull Request",
+        "创建 PR 时默认使用草稿状态",
+        &mut st.prefs.git_draft_pr,
+        pal,
+    ) {
         st.dirty = true;
     }
-    setting_row(ui, "审查结果呈现方式", "在当前聊天内联启动 /review，或单独启动新聊天", pal, |ui| {
-        if soft_segmented(ui, &mut st.prefs.git_review_presentation, &["内联", "单独"], pal) {
-            st.dirty = true;
-        }
-    });
+    setting_row(
+        ui,
+        "审查结果呈现方式",
+        "在当前聊天内联启动 /review，或单独启动新聊天",
+        pal,
+        |ui| {
+            if soft_segmented(
+                ui,
+                &mut st.prefs.git_review_presentation,
+                &["内联", "单独"],
+                pal,
+            ) {
+                st.dirty = true;
+            }
+        },
+    );
     ui.add_space(16.0);
     ui.label(strong_text("提交指令", 13.4, pal.text_emphasis));
-    ui.label(RichText::new("将添加到提交信息生成提示中").size(11.8).color(pal.text_secondary));
+    ui.label(
+        RichText::new("将添加到提交信息生成提示中")
+            .size(11.8)
+            .color(pal.text_secondary),
+    );
     ui.add_space(8.0);
-    if codex_textarea(ui, &mut st.prefs.git_commit_instructions, "添加提交信息指引…", 3, pal) {
+    if codex_textarea(
+        ui,
+        &mut st.prefs.git_commit_instructions,
+        "添加提交信息指引…",
+        3,
+        pal,
+    ) {
         st.dirty = true;
     }
     ui.add_space(16.0);
     ui.label(strong_text("Pull Request 指令", 13.4, pal.text_emphasis));
-    ui.label(RichText::new("将添加到 PR 标题/描述生成提示中").size(11.8).color(pal.text_secondary));
+    ui.label(
+        RichText::new("将添加到 PR 标题/描述生成提示中")
+            .size(11.8)
+            .color(pal.text_secondary),
+    );
     ui.add_space(8.0);
-    if codex_textarea(ui, &mut st.prefs.git_pr_instructions, "添加 PR 描述指引…", 3, pal) {
+    if codex_textarea(
+        ui,
+        &mut st.prefs.git_pr_instructions,
+        "添加 PR 描述指引…",
+        3,
+        pal,
+    ) {
         st.dirty = true;
     }
 }
@@ -4463,7 +6579,12 @@ fn page_environments(
     pal: &Palette,
     actions: &mut Vec<CodexSettingsAction>,
 ) {
-    page_header(ui, "环境", "本地环境用于指导如何为项目设置工作树与初始化命令", pal);
+    page_header(
+        ui,
+        "环境",
+        "本地环境用于指导如何为项目设置工作树与初始化命令",
+        pal,
+    );
     section_header_with_right(ui, "选择项目", pal, |ui| {
         if dark_pill_button(ui, "添加项目", pal) {
             st.show_add_env = !st.show_add_env;
@@ -4500,12 +6621,20 @@ fn page_environments(
     }
     for p in &st.prefs.env_configured_projects {
         if !projects.iter().any(|(_, x)| x == p) {
-            let name = Path::new(p).file_name().and_then(|n| n.to_str()).unwrap_or(p).to_owned();
+            let name = Path::new(p)
+                .file_name()
+                .and_then(|n| n.to_str())
+                .unwrap_or(p)
+                .to_owned();
             projects.push((name, p.clone()));
         }
     }
     if !snap.cwd.is_empty() && !projects.iter().any(|(_, p)| p == &snap.cwd) {
-        let name = Path::new(&snap.cwd).file_name().and_then(|n| n.to_str()).unwrap_or(&snap.cwd).to_owned();
+        let name = Path::new(&snap.cwd)
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or(&snap.cwd)
+            .to_owned();
         projects.push((name, snap.cwd.clone()));
     }
     for (name, path) in projects {
@@ -4529,33 +6658,77 @@ fn page_worktrees(
     pal: &Palette,
     actions: &mut Vec<CodexSettingsAction>,
 ) {
-    page_header(ui, "Worktrees", "管理项目的独立工作副本（实时执行 git worktree list / add / remove）", pal);
+    page_header(
+        ui,
+        "Worktrees",
+        "管理项目的独立工作副本（实时执行 git worktree list / add / remove）",
+        pal,
+    );
     section_header(ui, "创建与清理", pal);
     let default_wt_hint = home_dir().join(".claw/worktrees").display().to_string();
-    setting_row(ui, "工作树根目录", "留空以使用默认位置", pal, |ui| {
-        if codex_input(ui, &mut st.prefs.worktree_root, &default_wt_hint, 230.0, pal) {
-            st.dirty = true;
-        }
-    });
-    if toggle_row(ui, "创建工作树前获取远程更新", "创建工作树前，检查远程仓库是否有更新的提交", &mut st.prefs.worktree_fetch_remote, pal) {
+    setting_row(
+        ui,
+        "工作树根目录",
+        "留空以使用默认位置",
+        pal,
+        |ui| {
+            if codex_input(
+                ui,
+                &mut st.prefs.worktree_root,
+                &default_wt_hint,
+                230.0,
+                pal,
+            ) {
+                st.dirty = true;
+            }
+        },
+    );
+    if toggle_row(
+        ui,
+        "创建工作树前获取远程更新",
+        "创建工作树前，检查远程仓库是否有更新的提交",
+        &mut st.prefs.worktree_fetch_remote,
+        pal,
+    ) {
         st.dirty = true;
     }
-    if toggle_row(ui, "自动删除旧工作树", "先保存一份恢复快照再清理空闲工作树", &mut st.prefs.worktree_auto_delete, pal) {
+    if toggle_row(
+        ui,
+        "自动删除旧工作树",
+        "先保存一份恢复快照再清理空闲工作树",
+        &mut st.prefs.worktree_auto_delete,
+        pal,
+    ) {
         st.dirty = true;
     }
-    setting_row(ui, "保留的工作树数量", "超过此上限时，Claw Code 会清理最旧的空闲工作树。", pal, |ui| {
-        egui::Frame::NONE
-            .fill(pal.surface)
-            .corner_radius(CornerRadius::same(10))
-            .stroke(Stroke::new(1.0, pal.border_strong))
-            .inner_margin(Margin::symmetric(10, 5))
-            .show(ui, |ui| {
-                if ui.add(egui::DragValue::new(&mut st.prefs.worktree_keep_count).range(1..=100)).changed() {
-                    st.dirty = true;
-                }
-            });
-    });
-    if toggle_row(ui, "删除工作树前询问", "适用于你手动删除的工作树", &mut st.prefs.worktree_ask_delete, pal) {
+    setting_row(
+        ui,
+        "保留的工作树数量",
+        "超过此上限时，Claw Code 会清理最旧的空闲工作树。",
+        pal,
+        |ui| {
+            egui::Frame::NONE
+                .fill(pal.surface)
+                .corner_radius(CornerRadius::same(10))
+                .stroke(Stroke::new(1.0, pal.border_strong))
+                .inner_margin(Margin::symmetric(10, 5))
+                .show(ui, |ui| {
+                    if ui
+                        .add(egui::DragValue::new(&mut st.prefs.worktree_keep_count).range(1..=100))
+                        .changed()
+                    {
+                        st.dirty = true;
+                    }
+                });
+        },
+    );
+    if toggle_row(
+        ui,
+        "删除工作树前询问",
+        "适用于你手动删除的工作树",
+        &mut st.prefs.worktree_ask_delete,
+        pal,
+    ) {
         st.dirty = true;
     }
 
@@ -4572,7 +6745,13 @@ fn page_worktrees(
     if st.show_add_worktree {
         ui.add_space(8.0);
         ui.horizontal(|ui| {
-            codex_input(ui, &mut st.new_wt_branch, "新分支名，如 claw/feat-ui", 260.0, pal);
+            codex_input(
+                ui,
+                &mut st.new_wt_branch,
+                "新分支名，如 claw/feat-ui",
+                260.0,
+                pal,
+            );
             if dark_pill_button(ui, "创建工作树", pal) {
                 match create_git_worktree(&snap.cwd, &st.prefs.worktree_root, &st.new_wt_branch) {
                     Ok(path) => {
@@ -4589,10 +6768,18 @@ fn page_worktrees(
     let wts = st.worktrees.clone().unwrap_or_default();
     if wts.is_empty() {
         ui.add_space(16.0);
-        ui.label(RichText::new("当前目录尚无 Git 工作树").size(12.6).color(pal.text_muted));
+        ui.label(
+            RichText::new("当前目录尚无 Git 工作树")
+                .size(12.6)
+                .color(pal.text_muted),
+        );
     } else {
         for wt in wts {
-            let desc = if wt.branch.is_empty() { format!("HEAD {}", wt.head) } else { format!("分支 {} · {}", wt.branch, wt.head) };
+            let desc = if wt.branch.is_empty() {
+                format!("HEAD {}", wt.head)
+            } else {
+                format!("分支 {} · {}", wt.branch, wt.head)
+            };
             setting_row(ui, &wt.path, &desc, pal, |ui| {
                 if pink_trash_button(ui, pal) {
                     match remove_git_worktree(&snap.cwd, &wt.path) {
@@ -4600,7 +6787,9 @@ fn page_worktrees(
                             st.worktrees = Some(list_git_worktrees(&snap.cwd));
                             actions.push(CodexSettingsAction::Toast("已移除工作树".to_owned()));
                         }
-                        Err(e) => actions.push(CodexSettingsAction::Toast(format!("移除失败：{e}"))),
+                        Err(e) => {
+                            actions.push(CodexSettingsAction::Toast(format!("移除失败：{e}")))
+                        }
                     }
                 }
                 if soft_pill_button(ui, "打开", pal) {
@@ -4738,29 +6927,82 @@ fn paint_official_logo(
 fn paint_back_arrow(p: &egui::Painter, c: Pos2, col: Color32) {
     let st = Stroke::new(1.4, col);
     p.line_segment([Pos2::new(c.x - 5.0, c.y), Pos2::new(c.x + 5.0, c.y)], st);
-    p.line_segment([Pos2::new(c.x - 5.0, c.y), Pos2::new(c.x - 1.0, c.y - 4.0)], st);
-    p.line_segment([Pos2::new(c.x - 5.0, c.y), Pos2::new(c.x - 1.0, c.y + 4.0)], st);
+    p.line_segment(
+        [Pos2::new(c.x - 5.0, c.y), Pos2::new(c.x - 1.0, c.y - 4.0)],
+        st,
+    );
+    p.line_segment(
+        [Pos2::new(c.x - 5.0, c.y), Pos2::new(c.x - 1.0, c.y + 4.0)],
+        st,
+    );
 }
 
 fn paint_magnifier(p: &egui::Painter, c: Pos2, col: Color32) {
     let st = Stroke::new(1.3, col);
     p.circle_stroke(Pos2::new(c.x - 1.0, c.y - 1.0), 4.2, st);
-    p.line_segment([Pos2::new(c.x + 2.2, c.y + 2.2), Pos2::new(c.x + 5.2, c.y + 5.2)], st);
+    p.line_segment(
+        [
+            Pos2::new(c.x + 2.2, c.y + 2.2),
+            Pos2::new(c.x + 5.2, c.y + 5.2),
+        ],
+        st,
+    );
 }
 
 fn paint_trash_icon(p: &egui::Painter, c: Pos2, col: Color32) {
     let st = Stroke::new(1.25, col);
-    p.line_segment([Pos2::new(c.x - 4.8, c.y - 3.2), Pos2::new(c.x + 4.8, c.y - 3.2)], st);
-    p.line_segment([Pos2::new(c.x - 2.0, c.y - 4.8), Pos2::new(c.x + 2.0, c.y - 4.8)], st);
-    p.rect_stroke(Rect::from_center_size(Pos2::new(c.x, c.y + 1.4), Vec2::new(7.0, 7.6)), CornerRadius::same(1), st, egui::StrokeKind::Middle);
-    p.line_segment([Pos2::new(c.x - 1.4, c.y - 0.6), Pos2::new(c.x - 1.4, c.y + 3.4)], st);
-    p.line_segment([Pos2::new(c.x + 1.4, c.y - 0.6), Pos2::new(c.x + 1.4, c.y + 3.4)], st);
+    p.line_segment(
+        [
+            Pos2::new(c.x - 4.8, c.y - 3.2),
+            Pos2::new(c.x + 4.8, c.y - 3.2),
+        ],
+        st,
+    );
+    p.line_segment(
+        [
+            Pos2::new(c.x - 2.0, c.y - 4.8),
+            Pos2::new(c.x + 2.0, c.y - 4.8),
+        ],
+        st,
+    );
+    p.rect_stroke(
+        Rect::from_center_size(Pos2::new(c.x, c.y + 1.4), Vec2::new(7.0, 7.6)),
+        CornerRadius::same(1),
+        st,
+        egui::StrokeKind::Middle,
+    );
+    p.line_segment(
+        [
+            Pos2::new(c.x - 1.4, c.y - 0.6),
+            Pos2::new(c.x - 1.4, c.y + 3.4),
+        ],
+        st,
+    );
+    p.line_segment(
+        [
+            Pos2::new(c.x + 1.4, c.y - 0.6),
+            Pos2::new(c.x + 1.4, c.y + 3.4),
+        ],
+        st,
+    );
 }
 
 fn paint_pencil_icon(p: &egui::Painter, c: Pos2, col: Color32) {
     let st = Stroke::new(1.25, col);
-    p.line_segment([Pos2::new(c.x - 3.6, c.y + 3.8), Pos2::new(c.x + 3.6, c.y - 3.8)], st);
-    p.line_segment([Pos2::new(c.x - 4.4, c.y + 4.6), Pos2::new(c.x - 1.8, c.y + 3.6)], st);
+    p.line_segment(
+        [
+            Pos2::new(c.x - 3.6, c.y + 3.8),
+            Pos2::new(c.x + 3.6, c.y - 3.8),
+        ],
+        st,
+    );
+    p.line_segment(
+        [
+            Pos2::new(c.x - 4.4, c.y + 4.6),
+            Pos2::new(c.x - 1.8, c.y + 3.6),
+        ],
+        st,
+    );
 }
 
 /// 10 visually distinct vector/pixel mascots for `迷你界面和智能伙伴`.
@@ -4773,74 +7015,208 @@ fn paint_companion_mascot(ui: &mut Ui, id: &str, rgb: (u8, u8, u8), size: f32, p
     match id {
         "none" => {
             p.circle_stroke(c, r * 0.85, Stroke::new(1.8, pal.border_strong));
-            p.line_segment([Pos2::new(c.x - r * 0.55, c.y + r * 0.55), Pos2::new(c.x + r * 0.55, c.y - r * 0.55)], Stroke::new(1.8, pal.border_strong));
+            p.line_segment(
+                [
+                    Pos2::new(c.x - r * 0.55, c.y + r * 0.55),
+                    Pos2::new(c.x + r * 0.55, c.y - r * 0.55),
+                ],
+                Stroke::new(1.8, pal.border_strong),
+            );
         }
         "claw" => {
             // Crimson crab-claw terminal mascot!
             p.circle_filled(Pos2::new(c.x - r * 0.92, c.y - r * 0.15), r * 0.34, col);
             p.circle_filled(Pos2::new(c.x + r * 0.92, c.y - r * 0.15), r * 0.34, col);
-            p.rect_filled(Rect::from_center_size(c, Vec2::new(r * 1.9, r * 1.45)), CornerRadius::same((r * 0.45) as u8), col);
-            p.rect_filled(Rect::from_center_size(Pos2::new(c.x, c.y - r * 0.05), Vec2::new(r * 1.25, r * 0.72)), CornerRadius::same(4), Color32::from_rgb(0x11, 0x18, 0x27));
-            p.text(Pos2::new(c.x, c.y - r * 0.05), egui::Align2::CENTER_CENTER, ">_", FontId::monospace((size * 0.2).max(8.5)), Color32::from_rgb(0xFD, 0xBA, 0x74));
+            p.rect_filled(
+                Rect::from_center_size(c, Vec2::new(r * 1.9, r * 1.45)),
+                CornerRadius::same((r * 0.45) as u8),
+                col,
+            );
+            p.rect_filled(
+                Rect::from_center_size(
+                    Pos2::new(c.x, c.y - r * 0.05),
+                    Vec2::new(r * 1.25, r * 0.72),
+                ),
+                CornerRadius::same(4),
+                Color32::from_rgb(0x11, 0x18, 0x27),
+            );
+            p.text(
+                Pos2::new(c.x, c.y - r * 0.05),
+                egui::Align2::CENTER_CENTER,
+                ">_",
+                FontId::monospace((size * 0.2).max(8.5)),
+                Color32::from_rgb(0xFD, 0xBA, 0x74),
+            );
         }
         "fireball" => {
             // Layered flame silhouette
             p.circle_filled(Pos2::new(c.x, c.y + r * 0.15), r * 0.78, col);
-            let tip = vec![Pos2::new(c.x - r * 0.65, c.y), Pos2::new(c.x, c.y - r * 1.05), Pos2::new(c.x + r * 0.65, c.y)];
+            let tip = vec![
+                Pos2::new(c.x - r * 0.65, c.y),
+                Pos2::new(c.x, c.y - r * 1.05),
+                Pos2::new(c.x + r * 0.65, c.y),
+            ];
             p.add(egui::Shape::convex_polygon(tip, col, Stroke::NONE));
-            p.circle_filled(Pos2::new(c.x, c.y + r * 0.25), r * 0.42, Color32::from_rgb(0xFD, 0xE0, 0x47));
-            p.circle_filled(Pos2::new(c.x - r * 0.22, c.y + r * 0.12), r * 0.09, Color32::from_rgb(0x18, 0x18, 0x1B));
-            p.circle_filled(Pos2::new(c.x + r * 0.22, c.y + r * 0.12), r * 0.09, Color32::from_rgb(0x18, 0x18, 0x1B));
+            p.circle_filled(
+                Pos2::new(c.x, c.y + r * 0.25),
+                r * 0.42,
+                Color32::from_rgb(0xFD, 0xE0, 0x47),
+            );
+            p.circle_filled(
+                Pos2::new(c.x - r * 0.22, c.y + r * 0.12),
+                r * 0.09,
+                Color32::from_rgb(0x18, 0x18, 0x1B),
+            );
+            p.circle_filled(
+                Pos2::new(c.x + r * 0.22, c.y + r * 0.12),
+                r * 0.09,
+                Color32::from_rgb(0x18, 0x18, 0x1B),
+            );
         }
         "hoots" => {
             // Horned owl
-            let ears = vec![Pos2::new(c.x - r * 0.75, c.y - r * 0.2), Pos2::new(c.x - r * 0.5, c.y - r * 0.95), Pos2::new(c.x, c.y - r * 0.55), Pos2::new(c.x + r * 0.5, c.y - r * 0.95), Pos2::new(c.x + r * 0.75, c.y - r * 0.2)];
+            let ears = vec![
+                Pos2::new(c.x - r * 0.75, c.y - r * 0.2),
+                Pos2::new(c.x - r * 0.5, c.y - r * 0.95),
+                Pos2::new(c.x, c.y - r * 0.55),
+                Pos2::new(c.x + r * 0.5, c.y - r * 0.95),
+                Pos2::new(c.x + r * 0.75, c.y - r * 0.2),
+            ];
             p.add(egui::Shape::convex_polygon(ears, col, Stroke::NONE));
             p.circle_filled(c, r * 0.78, col);
-            p.circle_filled(Pos2::new(c.x - r * 0.28, c.y - r * 0.1), r * 0.24, Color32::WHITE);
-            p.circle_filled(Pos2::new(c.x + r * 0.28, c.y - r * 0.1), r * 0.24, Color32::WHITE);
-            p.circle_filled(Pos2::new(c.x - r * 0.28, c.y - r * 0.1), r * 0.11, Color32::from_rgb(0x18, 0x18, 0x1B));
-            p.circle_filled(Pos2::new(c.x + r * 0.28, c.y - r * 0.1), r * 0.11, Color32::from_rgb(0x18, 0x18, 0x1B));
-            p.add(egui::Shape::convex_polygon(vec![Pos2::new(c.x - r * 0.15, c.y + r * 0.12), Pos2::new(c.x + r * 0.15, c.y + r * 0.12), Pos2::new(c.x, c.y + r * 0.36)], Color32::from_rgb(0xF5, 0x9E, 0x0B), Stroke::NONE));
+            p.circle_filled(
+                Pos2::new(c.x - r * 0.28, c.y - r * 0.1),
+                r * 0.24,
+                Color32::WHITE,
+            );
+            p.circle_filled(
+                Pos2::new(c.x + r * 0.28, c.y - r * 0.1),
+                r * 0.24,
+                Color32::WHITE,
+            );
+            p.circle_filled(
+                Pos2::new(c.x - r * 0.28, c.y - r * 0.1),
+                r * 0.11,
+                Color32::from_rgb(0x18, 0x18, 0x1B),
+            );
+            p.circle_filled(
+                Pos2::new(c.x + r * 0.28, c.y - r * 0.1),
+                r * 0.11,
+                Color32::from_rgb(0x18, 0x18, 0x1B),
+            );
+            p.add(egui::Shape::convex_polygon(
+                vec![
+                    Pos2::new(c.x - r * 0.15, c.y + r * 0.12),
+                    Pos2::new(c.x + r * 0.15, c.y + r * 0.12),
+                    Pos2::new(c.x, c.y + r * 0.36),
+                ],
+                Color32::from_rgb(0xF5, 0x9E, 0x0B),
+                Stroke::NONE,
+            ));
         }
         "rocky" => {
             // Faceted boulder
-            let poly = vec![Pos2::new(c.x - r * 0.85, c.y + r * 0.25), Pos2::new(c.x - r * 0.45, c.y - r * 0.75), Pos2::new(c.x + r * 0.4, c.y - r * 0.8), Pos2::new(c.x + r * 0.9, c.y + r * 0.1), Pos2::new(c.x + r * 0.5, c.y + r * 0.8), Pos2::new(c.x - r * 0.55, c.y + r * 0.8)];
+            let poly = vec![
+                Pos2::new(c.x - r * 0.85, c.y + r * 0.25),
+                Pos2::new(c.x - r * 0.45, c.y - r * 0.75),
+                Pos2::new(c.x + r * 0.4, c.y - r * 0.8),
+                Pos2::new(c.x + r * 0.9, c.y + r * 0.1),
+                Pos2::new(c.x + r * 0.5, c.y + r * 0.8),
+                Pos2::new(c.x - r * 0.55, c.y + r * 0.8),
+            ];
             p.add(egui::Shape::convex_polygon(poly, col, Stroke::NONE));
             p.circle_filled(Pos2::new(c.x - r * 0.22, c.y), r * 0.1, Color32::WHITE);
             p.circle_filled(Pos2::new(c.x + r * 0.22, c.y), r * 0.1, Color32::WHITE);
         }
         "seedy" => {
             // Sprout leaf
-            p.line_segment([Pos2::new(c.x, c.y + r * 0.75), Pos2::new(c.x, c.y - r * 0.1)], Stroke::new(r * 0.24, col));
+            p.line_segment(
+                [
+                    Pos2::new(c.x, c.y + r * 0.75),
+                    Pos2::new(c.x, c.y - r * 0.1),
+                ],
+                Stroke::new(r * 0.24, col),
+            );
             p.circle_filled(Pos2::new(c.x - r * 0.42, c.y - r * 0.25), r * 0.42, col);
-            p.circle_filled(Pos2::new(c.x + r * 0.42, c.y - r * 0.45), r * 0.36, Color32::from_rgb(0x4A, 0xDE, 0x80));
-            p.circle_filled(Pos2::new(c.x - r * 0.18, c.y + r * 0.58), r * 0.3, Color32::from_rgb(0x78, 0x35, 0x0F));
-            p.circle_filled(Pos2::new(c.x + r * 0.18, c.y + r * 0.58), r * 0.3, Color32::from_rgb(0x78, 0x35, 0x0F));
+            p.circle_filled(
+                Pos2::new(c.x + r * 0.42, c.y - r * 0.45),
+                r * 0.36,
+                Color32::from_rgb(0x4A, 0xDE, 0x80),
+            );
+            p.circle_filled(
+                Pos2::new(c.x - r * 0.18, c.y + r * 0.58),
+                r * 0.3,
+                Color32::from_rgb(0x78, 0x35, 0x0F),
+            );
+            p.circle_filled(
+                Pos2::new(c.x + r * 0.18, c.y + r * 0.58),
+                r * 0.3,
+                Color32::from_rgb(0x78, 0x35, 0x0F),
+            );
         }
         "stacky" => {
             // Stacked rounded bars
             for (dy, w, a) in [(-0.48, 1.4, 1.0_f32), (0.0, 1.7, 0.82), (0.48, 1.9, 0.65)] {
-                p.rect_filled(Rect::from_center_size(Pos2::new(c.x, c.y + r * dy), Vec2::new(r * w, r * 0.38)), CornerRadius::same(4), col.gamma_multiply(a));
+                p.rect_filled(
+                    Rect::from_center_size(
+                        Pos2::new(c.x, c.y + r * dy),
+                        Vec2::new(r * w, r * 0.38),
+                    ),
+                    CornerRadius::same(4),
+                    col.gamma_multiply(a),
+                );
             }
         }
         "bsod" => {
             // Tiny blue screen
-            p.rect_filled(Rect::from_center_size(c, Vec2::new(r * 1.9, r * 1.45)), CornerRadius::same(5), col);
-            p.text(Pos2::new(c.x, c.y - r * 0.05), egui::Align2::CENTER_CENTER, ":(", FontId::monospace((size * 0.26).max(10.0)), Color32::WHITE);
+            p.rect_filled(
+                Rect::from_center_size(c, Vec2::new(r * 1.9, r * 1.45)),
+                CornerRadius::same(5),
+                col,
+            );
+            p.text(
+                Pos2::new(c.x, c.y - r * 0.05),
+                egui::Align2::CENTER_CENTER,
+                ":(",
+                FontId::monospace((size * 0.26).max(10.0)),
+                Color32::WHITE,
+            );
         }
         "null" => {
             // Concentric radar void signal
             p.circle_filled(c, r * 0.82, col);
-            p.circle_stroke(c, r * 0.52, Stroke::new(1.5, Color32::from_rgb(0xA1, 0xA1, 0xAA)));
+            p.circle_stroke(
+                c,
+                r * 0.52,
+                Stroke::new(1.5, Color32::from_rgb(0xA1, 0xA1, 0xAA)),
+            );
             p.circle_filled(c, r * 0.16, Color32::WHITE);
         }
         _ => {
             // Dewey / custom rounded terminal bot
-            p.rect_filled(Rect::from_center_size(c, Vec2::new(r * 1.85, r * 1.75)), CornerRadius::same((r * 0.5) as u8), col);
-            p.rect_filled(Rect::from_center_size(Pos2::new(c.x, c.y - r * 0.08), Vec2::new(r * 1.25, r * 0.78)), CornerRadius::same(4), Color32::from_rgb(0x11, 0x18, 0x27));
-            p.circle_filled(Pos2::new(c.x - r * 0.26, c.y - r * 0.08), r * 0.12, Color32::from_rgb(0xA5, 0xB4, 0xFC));
-            p.circle_filled(Pos2::new(c.x + r * 0.26, c.y - r * 0.08), r * 0.12, Color32::from_rgb(0xA5, 0xB4, 0xFC));
+            p.rect_filled(
+                Rect::from_center_size(c, Vec2::new(r * 1.85, r * 1.75)),
+                CornerRadius::same((r * 0.5) as u8),
+                col,
+            );
+            p.rect_filled(
+                Rect::from_center_size(
+                    Pos2::new(c.x, c.y - r * 0.08),
+                    Vec2::new(r * 1.25, r * 0.78),
+                ),
+                CornerRadius::same(4),
+                Color32::from_rgb(0x11, 0x18, 0x27),
+            );
+            p.circle_filled(
+                Pos2::new(c.x - r * 0.26, c.y - r * 0.08),
+                r * 0.12,
+                Color32::from_rgb(0xA5, 0xB4, 0xFC),
+            );
+            p.circle_filled(
+                Pos2::new(c.x + r * 0.26, c.y - r * 0.08),
+                r * 0.12,
+                Color32::from_rgb(0xA5, 0xB4, 0xFC),
+            );
         }
     }
 }
@@ -4851,12 +7227,24 @@ fn paint_settings_icon(p: &egui::Painter, tab: CodexSettingsTab, c: Pos2, col: C
         CodexSettingsTab::Account | CodexSettingsTab::Profile => {
             p.circle_stroke(c, 5.8, st);
             p.circle_stroke(Pos2::new(c.x, c.y - 1.5), 1.9, st);
-            p.line_segment([Pos2::new(c.x - 3.2, c.y + 3.4), Pos2::new(c.x + 3.2, c.y + 3.4)], st);
+            p.line_segment(
+                [
+                    Pos2::new(c.x - 3.2, c.y + 3.4),
+                    Pos2::new(c.x + 3.2, c.y + 3.4),
+                ],
+                st,
+            );
         }
         CodexSettingsTab::ParentalControls | CodexSettingsTab::TrustedContacts => {
             p.circle_stroke(Pos2::new(c.x - 1.8, c.y - 1.8), 2.1, st);
             p.circle_stroke(Pos2::new(c.x + 2.6, c.y - 1.2), 1.6, st);
-            p.line_segment([Pos2::new(c.x - 4.8, c.y + 3.6), Pos2::new(c.x + 1.2, c.y + 3.6)], st);
+            p.line_segment(
+                [
+                    Pos2::new(c.x - 4.8, c.y + 3.6),
+                    Pos2::new(c.x + 1.2, c.y + 3.6),
+                ],
+                st,
+            );
         }
         CodexSettingsTab::SafetyHealth | CodexSettingsTab::Ads => {
             let pts = vec![
@@ -4879,29 +7267,75 @@ fn paint_settings_icon(p: &egui::Painter, tab: CodexSettingsTab, c: Pos2, col: C
             p.circle_stroke(c, 4.5, st);
             for i in 0..8 {
                 let a = i as f32 * std::f32::consts::FRAC_PI_4;
-                p.line_segment([Pos2::new(c.x + a.cos() * 4.5, c.y + a.sin() * 4.5), Pos2::new(c.x + a.cos() * 6.0, c.y + a.sin() * 6.0)], Stroke::new(1.5, col));
+                p.line_segment(
+                    [
+                        Pos2::new(c.x + a.cos() * 4.5, c.y + a.sin() * 4.5),
+                        Pos2::new(c.x + a.cos() * 6.0, c.y + a.sin() * 6.0),
+                    ],
+                    Stroke::new(1.5, col),
+                );
             }
         }
         CodexSettingsTab::Appearance => {
             p.circle_stroke(c, 2.6, st);
             for i in 0..8 {
                 let a = i as f32 * std::f32::consts::FRAC_PI_4;
-                p.line_segment([Pos2::new(c.x + a.cos() * 4.2, c.y + a.sin() * 4.2), Pos2::new(c.x + a.cos() * 6.0, c.y + a.sin() * 6.0)], st);
+                p.line_segment(
+                    [
+                        Pos2::new(c.x + a.cos() * 4.2, c.y + a.sin() * 4.2),
+                        Pos2::new(c.x + a.cos() * 6.0, c.y + a.sin() * 6.0),
+                    ],
+                    st,
+                );
             }
         }
         CodexSettingsTab::Notifications => {
-            p.rect_stroke(Rect::from_center_size(Pos2::new(c.x, c.y - 0.5), Vec2::new(7.5, 7.5)), CornerRadius::same(3), st, egui::StrokeKind::Middle);
-            p.line_segment([Pos2::new(c.x - 5.0, c.y + 3.2), Pos2::new(c.x + 5.0, c.y + 3.2)], st);
+            p.rect_stroke(
+                Rect::from_center_size(Pos2::new(c.x, c.y - 0.5), Vec2::new(7.5, 7.5)),
+                CornerRadius::same(3),
+                st,
+                egui::StrokeKind::Middle,
+            );
+            p.line_segment(
+                [
+                    Pos2::new(c.x - 5.0, c.y + 3.2),
+                    Pos2::new(c.x + 5.0, c.y + 3.2),
+                ],
+                st,
+            );
             p.circle_filled(Pos2::new(c.x, c.y + 5.2), 1.0, col);
         }
         CodexSettingsTab::Voice => {
-            p.rect_stroke(Rect::from_center_size(Pos2::new(c.x, c.y - 1.5), Vec2::new(4.4, 7.2)), CornerRadius::same(2), st, egui::StrokeKind::Middle);
+            p.rect_stroke(
+                Rect::from_center_size(Pos2::new(c.x, c.y - 1.5), Vec2::new(4.4, 7.2)),
+                CornerRadius::same(2),
+                st,
+                egui::StrokeKind::Middle,
+            );
             p.line_segment([Pos2::new(c.x, c.y + 2.5), Pos2::new(c.x, c.y + 5.6)], st);
-            p.line_segment([Pos2::new(c.x - 3.0, c.y + 5.6), Pos2::new(c.x + 3.0, c.y + 5.6)], st);
+            p.line_segment(
+                [
+                    Pos2::new(c.x - 3.0, c.y + 5.6),
+                    Pos2::new(c.x + 3.0, c.y + 5.6),
+                ],
+                st,
+            );
         }
         CodexSettingsTab::Config => {
-            p.line_segment([Pos2::new(c.x - 5.2, c.y - 2.6), Pos2::new(c.x + 5.2, c.y - 2.6)], st);
-            p.line_segment([Pos2::new(c.x - 5.2, c.y + 2.6), Pos2::new(c.x + 5.2, c.y + 2.6)], st);
+            p.line_segment(
+                [
+                    Pos2::new(c.x - 5.2, c.y - 2.6),
+                    Pos2::new(c.x + 5.2, c.y - 2.6),
+                ],
+                st,
+            );
+            p.line_segment(
+                [
+                    Pos2::new(c.x - 5.2, c.y + 2.6),
+                    Pos2::new(c.x + 5.2, c.y + 2.6),
+                ],
+                st,
+            );
             p.circle_filled(Pos2::new(c.x - 1.8, c.y - 2.6), 1.9, col);
             p.circle_filled(Pos2::new(c.x + 2.0, c.y + 2.6), 1.9, col);
         }
@@ -4909,34 +7343,89 @@ fn paint_settings_icon(p: &egui::Painter, tab: CodexSettingsTab, c: Pos2, col: C
             p.circle_stroke(c, 5.6, st);
             p.circle_filled(Pos2::new(c.x - 1.8, c.y - 1.0), 0.9, col);
             p.circle_filled(Pos2::new(c.x + 1.8, c.y - 1.0), 0.9, col);
-            p.line_segment([Pos2::new(c.x - 2.2, c.y + 2.2), Pos2::new(c.x + 2.2, c.y + 2.2)], st);
+            p.line_segment(
+                [
+                    Pos2::new(c.x - 2.2, c.y + 2.2),
+                    Pos2::new(c.x + 2.2, c.y + 2.2),
+                ],
+                st,
+            );
         }
         CodexSettingsTab::MiniCompanion => {
-            p.rect_stroke(Rect::from_center_size(c, Vec2::new(10.0, 9.0)), CornerRadius::same(4), st, egui::StrokeKind::Middle);
+            p.rect_stroke(
+                Rect::from_center_size(c, Vec2::new(10.0, 9.0)),
+                CornerRadius::same(4),
+                st,
+                egui::StrokeKind::Middle,
+            );
             p.circle_filled(Pos2::new(c.x - 2.0, c.y - 0.5), 1.0, col);
             p.circle_filled(Pos2::new(c.x + 2.0, c.y - 0.5), 1.0, col);
         }
         CodexSettingsTab::Shortcuts => {
-            p.rect_stroke(Rect::from_center_size(c, Vec2::new(11.0, 9.5)), CornerRadius::same(2), st, egui::StrokeKind::Middle);
+            p.rect_stroke(
+                Rect::from_center_size(c, Vec2::new(11.0, 9.5)),
+                CornerRadius::same(2),
+                st,
+                egui::StrokeKind::Middle,
+            );
             p.line_segment([Pos2::new(c.x - 2.0, c.y), Pos2::new(c.x + 2.0, c.y)], st);
             p.line_segment([Pos2::new(c.x, c.y - 2.5), Pos2::new(c.x, c.y + 2.5)], st);
         }
         CodexSettingsTab::Import => {
             p.line_segment([Pos2::new(c.x, c.y - 5.0), Pos2::new(c.x, c.y + 2.2)], st);
-            p.line_segment([Pos2::new(c.x - 3.0, c.y - 0.8), Pos2::new(c.x, c.y + 2.4)], st);
-            p.line_segment([Pos2::new(c.x + 3.0, c.y - 0.8), Pos2::new(c.x, c.y + 2.4)], st);
-            p.line_segment([Pos2::new(c.x - 5.0, c.y + 4.8), Pos2::new(c.x + 5.0, c.y + 4.8)], st);
+            p.line_segment(
+                [Pos2::new(c.x - 3.0, c.y - 0.8), Pos2::new(c.x, c.y + 2.4)],
+                st,
+            );
+            p.line_segment(
+                [Pos2::new(c.x + 3.0, c.y - 0.8), Pos2::new(c.x, c.y + 2.4)],
+                st,
+            );
+            p.line_segment(
+                [
+                    Pos2::new(c.x - 5.0, c.y + 4.8),
+                    Pos2::new(c.x + 5.0, c.y + 4.8),
+                ],
+                st,
+            );
         }
         CodexSettingsTab::ArchivedChats => {
-            p.rect_stroke(Rect::from_center_size(c, Vec2::new(10.8, 8.8)), CornerRadius::same(2), st, egui::StrokeKind::Middle);
-            p.line_segment([Pos2::new(c.x - 5.2, c.y - 1.5), Pos2::new(c.x + 5.2, c.y - 1.5)], st);
+            p.rect_stroke(
+                Rect::from_center_size(c, Vec2::new(10.8, 8.8)),
+                CornerRadius::same(2),
+                st,
+                egui::StrokeKind::Middle,
+            );
+            p.line_segment(
+                [
+                    Pos2::new(c.x - 5.2, c.y - 1.5),
+                    Pos2::new(c.x + 5.2, c.y - 1.5),
+                ],
+                st,
+            );
         }
         CodexSettingsTab::DeviceStorage | CodexSettingsTab::Environments => {
-            p.rect_stroke(Rect::from_center_size(Pos2::new(c.x, c.y + 0.8), Vec2::new(11.0, 8.2)), CornerRadius::same(2), st, egui::StrokeKind::Middle);
-            p.line_segment([Pos2::new(c.x - 5.2, c.y - 3.5), Pos2::new(c.x - 1.0, c.y - 3.5)], st);
+            p.rect_stroke(
+                Rect::from_center_size(Pos2::new(c.x, c.y + 0.8), Vec2::new(11.0, 8.2)),
+                CornerRadius::same(2),
+                st,
+                egui::StrokeKind::Middle,
+            );
+            p.line_segment(
+                [
+                    Pos2::new(c.x - 5.2, c.y - 3.5),
+                    Pos2::new(c.x - 1.0, c.y - 3.5),
+                ],
+                st,
+            );
         }
         CodexSettingsTab::DataControls => {
-            p.rect_stroke(Rect::from_center_size(c, Vec2::new(10.2, 8.6)), CornerRadius::same(2), st, egui::StrokeKind::Middle);
+            p.rect_stroke(
+                Rect::from_center_size(c, Vec2::new(10.2, 8.6)),
+                CornerRadius::same(2),
+                st,
+                egui::StrokeKind::Middle,
+            );
             p.line_segment([Pos2::new(c.x - 2.6, c.y), Pos2::new(c.x + 2.6, c.y)], st);
         }
         CodexSettingsTab::Plugins => {
@@ -4945,30 +7434,72 @@ fn paint_settings_icon(p: &egui::Painter, tab: CodexSettingsTab, c: Pos2, col: C
         }
         CodexSettingsTab::Passwords => {
             p.circle_stroke(Pos2::new(c.x - 2.6, c.y + 1.2), 2.5, st);
-            p.line_segment([Pos2::new(c.x - 0.5, c.y - 0.5), Pos2::new(c.x + 4.8, c.y - 4.0)], st);
+            p.line_segment(
+                [
+                    Pos2::new(c.x - 0.5, c.y - 0.5),
+                    Pos2::new(c.x + 4.8, c.y - 4.0),
+                ],
+                st,
+            );
         }
         CodexSettingsTab::ComputerControl => {
-            let pts = vec![Pos2::new(c.x - 4.0, c.y - 4.5), Pos2::new(c.x + 4.5, c.y - 0.2), Pos2::new(c.x + 0.2, c.y + 1.0), Pos2::new(c.x - 1.2, c.y + 5.0), Pos2::new(c.x - 4.0, c.y - 4.5)];
+            let pts = vec![
+                Pos2::new(c.x - 4.0, c.y - 4.5),
+                Pos2::new(c.x + 4.5, c.y - 0.2),
+                Pos2::new(c.x + 0.2, c.y + 1.0),
+                Pos2::new(c.x - 1.2, c.y + 5.0),
+                Pos2::new(c.x - 4.0, c.y - 4.5),
+            ];
             p.add(egui::Shape::line(pts, st));
         }
         CodexSettingsTab::AppSnapshots => {
-            p.rect_stroke(Rect::from_center_size(c, Vec2::new(10.5, 9.5)), CornerRadius::same(3), st, egui::StrokeKind::Middle);
+            p.rect_stroke(
+                Rect::from_center_size(c, Vec2::new(10.5, 9.5)),
+                CornerRadius::same(3),
+                st,
+                egui::StrokeKind::Middle,
+            );
             p.circle_filled(c, 1.5, col);
         }
         CodexSettingsTab::Browser | CodexSettingsTab::CloudComputer => {
-            p.rect_stroke(Rect::from_center_size(c, Vec2::new(11.4, 8.6)), CornerRadius::same(2), st, egui::StrokeKind::Middle);
+            p.rect_stroke(
+                Rect::from_center_size(c, Vec2::new(11.4, 8.6)),
+                CornerRadius::same(2),
+                st,
+                egui::StrokeKind::Middle,
+            );
             p.circle_filled(Pos2::new(c.x - 2.2, c.y), 1.0, col);
             p.circle_filled(Pos2::new(c.x + 2.2, c.y), 1.0, col);
         }
         CodexSettingsTab::Hooks => {
             p.circle_stroke(Pos2::new(c.x, c.y - 3.6), 1.6, st);
             p.line_segment([Pos2::new(c.x, c.y - 2.0), Pos2::new(c.x, c.y + 3.2)], st);
-            p.line_segment([Pos2::new(c.x, c.y + 3.2), Pos2::new(c.x - 3.0, c.y + 4.6)], st);
-            p.line_segment([Pos2::new(c.x - 3.0, c.y + 4.6), Pos2::new(c.x - 4.4, c.y + 1.6)], st);
+            p.line_segment(
+                [Pos2::new(c.x, c.y + 3.2), Pos2::new(c.x - 3.0, c.y + 4.6)],
+                st,
+            );
+            p.line_segment(
+                [
+                    Pos2::new(c.x - 3.0, c.y + 4.6),
+                    Pos2::new(c.x - 4.4, c.y + 1.6),
+                ],
+                st,
+            );
         }
         CodexSettingsTab::ModelProviders => {
-            p.rect_stroke(Rect::from_center_size(Pos2::new(c.x, c.y + 0.5), Vec2::new(11.0, 8.6)), CornerRadius::same(2), st, egui::StrokeKind::Middle);
-            p.line_segment([Pos2::new(c.x - 5.2, c.y - 0.8), Pos2::new(c.x + 5.2, c.y - 0.8)], st);
+            p.rect_stroke(
+                Rect::from_center_size(Pos2::new(c.x, c.y + 0.5), Vec2::new(11.0, 8.6)),
+                CornerRadius::same(2),
+                st,
+                egui::StrokeKind::Middle,
+            );
+            p.line_segment(
+                [
+                    Pos2::new(c.x - 5.2, c.y - 0.8),
+                    Pos2::new(c.x + 5.2, c.y - 0.8),
+                ],
+                st,
+            );
         }
         CodexSettingsTab::Connections => {
             p.circle_stroke(c, 5.5, st);
@@ -4979,24 +7510,65 @@ fn paint_settings_icon(p: &egui::Painter, tab: CodexSettingsTab, c: Pos2, col: C
             p.circle_stroke(Pos2::new(c.x - 3.2, c.y - 3.4), 1.7, st);
             p.circle_stroke(Pos2::new(c.x - 3.2, c.y + 3.4), 1.7, st);
             p.circle_stroke(Pos2::new(c.x + 3.2, c.y + 2.0), 1.7, st);
-            p.line_segment([Pos2::new(c.x - 3.2, c.y - 1.6), Pos2::new(c.x - 3.2, c.y + 1.6)], st);
-            p.line_segment([Pos2::new(c.x - 1.5, c.y - 2.5), Pos2::new(c.x + 2.2, c.y + 0.4)], st);
+            p.line_segment(
+                [
+                    Pos2::new(c.x - 3.2, c.y - 1.6),
+                    Pos2::new(c.x - 3.2, c.y + 1.6),
+                ],
+                st,
+            );
+            p.line_segment(
+                [
+                    Pos2::new(c.x - 1.5, c.y - 2.5),
+                    Pos2::new(c.x + 2.2, c.y + 0.4),
+                ],
+                st,
+            );
         }
         CodexSettingsTab::Accessibility => {
             p.circle_stroke(c, 5.6, st);
             p.circle_filled(Pos2::new(c.x, c.y - 2.4), 1.1, col);
-            p.line_segment([Pos2::new(c.x - 3.2, c.y - 0.2), Pos2::new(c.x + 3.2, c.y - 0.2)], st);
-            p.line_segment([Pos2::new(c.x, c.y - 0.2), Pos2::new(c.x - 2.0, c.y + 3.5)], st);
-            p.line_segment([Pos2::new(c.x, c.y - 0.2), Pos2::new(c.x + 2.0, c.y + 3.5)], st);
+            p.line_segment(
+                [
+                    Pos2::new(c.x - 3.2, c.y - 0.2),
+                    Pos2::new(c.x + 3.2, c.y - 0.2),
+                ],
+                st,
+            );
+            p.line_segment(
+                [Pos2::new(c.x, c.y - 0.2), Pos2::new(c.x - 2.0, c.y + 3.5)],
+                st,
+            );
+            p.line_segment(
+                [Pos2::new(c.x, c.y - 0.2), Pos2::new(c.x + 2.0, c.y + 3.5)],
+                st,
+            );
         }
         CodexSettingsTab::Permissions => {
-            p.rect_stroke(Rect::from_center_size(Pos2::new(c.x, c.y + 1.2), Vec2::new(8.4, 6.4)), CornerRadius::same(2), st, egui::StrokeKind::Middle);
+            p.rect_stroke(
+                Rect::from_center_size(Pos2::new(c.x, c.y + 1.2), Vec2::new(8.4, 6.4)),
+                CornerRadius::same(2),
+                st,
+                egui::StrokeKind::Middle,
+            );
             p.circle_stroke(Pos2::new(c.x, c.y - 2.4), 2.4, st);
         }
         CodexSettingsTab::Features => {
-            p.line_segment([Pos2::new(c.x, c.y - 5.2), Pos2::new(c.x + 4.4, c.y + 4.2)], st);
-            p.line_segment([Pos2::new(c.x, c.y - 5.2), Pos2::new(c.x - 4.4, c.y + 4.2)], st);
-            p.line_segment([Pos2::new(c.x - 4.4, c.y + 4.2), Pos2::new(c.x + 4.4, c.y + 4.2)], st);
+            p.line_segment(
+                [Pos2::new(c.x, c.y - 5.2), Pos2::new(c.x + 4.4, c.y + 4.2)],
+                st,
+            );
+            p.line_segment(
+                [Pos2::new(c.x, c.y - 5.2), Pos2::new(c.x - 4.4, c.y + 4.2)],
+                st,
+            );
+            p.line_segment(
+                [
+                    Pos2::new(c.x - 4.4, c.y + 4.2),
+                    Pos2::new(c.x + 4.4, c.y + 4.2),
+                ],
+                st,
+            );
         }
         CodexSettingsTab::McpServers => {
             p.circle_stroke(Pos2::new(c.x - 2.8, c.y), 2.2, st);

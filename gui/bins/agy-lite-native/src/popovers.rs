@@ -33,7 +33,10 @@ pub enum PopoverKind {
     AgentPicker,
     ContextWindow,
     PlusMenu,
-    #[expect(dead_code, reason = "claw-code runs locally without SSH remote host daemon")]
+    #[expect(
+        dead_code,
+        reason = "claw-code runs locally without SSH remote host daemon"
+    )]
     HostPicker,
     ProjectPicker,
     AccountMenu,
@@ -49,8 +52,14 @@ pub enum PopoverKind {
 #[derive(Debug, Clone)]
 pub enum PopoverAction {
     Close,
-    SelectModel { config_id: String, value: String },
-    SelectEffort { config_id: String, value: String },
+    SelectModel {
+        config_id: String,
+        value: String,
+    },
+    SelectEffort {
+        config_id: String,
+        value: String,
+    },
     SelectAgent(String),
     SelectMode(String),
     OpenUsage,
@@ -60,7 +69,10 @@ pub enum PopoverAction {
     PickFolder,
     InsertText(String),
     OpenSlash,
-    #[expect(dead_code, reason = "claw-code uses API token billing rather than quota buckets")]
+    #[expect(
+        dead_code,
+        reason = "claw-code uses API token billing rather than quota buckets"
+    )]
     RefreshQuota,
     RefreshState,
     #[expect(dead_code, reason = "single session store in claw-code")]
@@ -255,7 +267,10 @@ fn menu_row_button(
     resp
 }
 
-#[expect(dead_code, reason = "claw-code uses API token billing rather than quota buckets")]
+#[expect(
+    dead_code,
+    reason = "claw-code uses API token billing rather than quota buckets"
+)]
 pub fn render_quota_groups(ui: &mut Ui, quota: Option<&QuotaCache>, pal: &Palette) {
     let Some(q) = quota else {
         ui.label(
@@ -889,9 +904,11 @@ pub fn show_popover(ctx: &egui::Context, pc: PopoverCtx<'_>) -> Vec<PopoverActio
                         ui.add_space(2.0);
                         ui.separator();
                         ui.label(
-                            RichText::new("Claw Code 按 API Token 计费，可使用 /cost 查看估算费用。")
-                                .size(11.0)
-                                .color(pc.pal.text_muted),
+                            RichText::new(
+                                "Claw Code 按 API Token 计费，可使用 /cost 查看估算费用。",
+                            )
+                            .size(11.0)
+                            .color(pc.pal.text_muted),
                         );
                     });
                 });

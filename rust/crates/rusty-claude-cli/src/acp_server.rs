@@ -54,9 +54,15 @@ const ACP_EFFORT_OPTIONS: &[(&str, &str, &str)] = &[
     ("high", "高", "深度推理"),
 ];
 const ACP_MODES: &[(&str, &str)] = &[
-    ("default", "请求审查：默认只读基线，修改或执行敏感操作前先询问。"),
+    (
+        "default",
+        "请求审查：默认只读基线，修改或执行敏感操作前先询问。",
+    ),
     ("auto", "自动：工作区内可直接读写文件，高风险命令仍需确认。"),
-    ("unrestricted", "极速：完全放行所有工具调用（danger-full-access）。"),
+    (
+        "unrestricted",
+        "极速：完全放行所有工具调用（danger-full-access）。",
+    ),
 ];
 
 /// Live streaming delta emitted from `AnthropicRuntimeClient::consume_stream`.
@@ -188,8 +194,8 @@ impl ServerShared {
             );
         }
 
-        let input_value: Value =
-            serde_json::from_str(&request.input).unwrap_or_else(|_| Value::String(request.input.clone()));
+        let input_value: Value = serde_json::from_str(&request.input)
+            .unwrap_or_else(|_| Value::String(request.input.clone()));
         let kind = tool_kind_for(&request.tool_name);
         let payload = json!({
             "jsonrpc": "2.0",
@@ -230,7 +236,10 @@ impl ServerShared {
         match decision.as_deref() {
             Some("allow_once" | "allow_always") => PermissionPromptDecision::Allow,
             _ => PermissionPromptDecision::Deny {
-                reason: format!("tool '{}' denied in GUI permission prompt", request.tool_name),
+                reason: format!(
+                    "tool '{}' denied in GUI permission prompt",
+                    request.tool_name
+                ),
             },
         }
     }
@@ -269,7 +278,10 @@ impl ServerShared {
     }
 }
 
-fn wait_for_permission(rx: Receiver<Option<String>>, interrupt: &TurnInterruptSignal) -> Option<String> {
+fn wait_for_permission(
+    rx: Receiver<Option<String>>,
+    interrupt: &TurnInterruptSignal,
+) -> Option<String> {
     loop {
         if interrupt.is_interrupted() {
             return None;
@@ -333,8 +345,8 @@ pub fn run_stdio_server(
     initial_permission_mode: PermissionMode,
     sandbox: bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let default_model = resolve_repl_model(requested_model)
-        .unwrap_or_else(|_| "claude-sonnet-4-6".to_string());
+    let default_model =
+        resolve_repl_model(requested_model).unwrap_or_else(|_| "claude-sonnet-4-6".to_string());
     let default_mode_id = mode_id_from_permission(initial_permission_mode).to_string();
     let shared = Arc::new(ServerShared {
         stdout: Mutex::new(io::stdout()),
@@ -388,7 +400,9 @@ fn dispatch_line(shared: &Arc<ServerShared>, line: &str) {
                 .and_then(|r| r.get("outcome"))
                 .and_then(|o| {
                     if o.get("outcome").and_then(Value::as_str) == Some("selected") {
-                        o.get("optionId").and_then(Value::as_str).map(ToOwned::to_owned)
+                        o.get("optionId")
+                            .and_then(Value::as_str)
+                            .map(ToOwned::to_owned)
                     } else {
                         None
                     }
@@ -886,8 +900,8 @@ fn run_prompt_turn(
         max_output_tokens,
     )
     .map_err(|e| e.to_string())?;
-    let effort_opt = (thought_level != "default" && !thought_level.is_empty())
-        .then(|| thought_level.clone());
+    let effort_opt =
+        (thought_level != "default" && !thought_level.is_empty()).then(|| thought_level.clone());
     client.set_reasoning_effort(effort_opt);
     client.set_turn_interrupt_signal(interrupt.clone());
 
@@ -1631,8 +1645,14 @@ mod tests {
 
     #[test]
     fn formats_iso_timestamps_and_titles() {
-        assert_eq!(format_iso8601_utc(1_700_000_000_000), "2023-11-14T22:13:20Z");
-        assert_eq!(make_title_snippet("\n  hello world  \nsecond"), "hello world");
+        assert_eq!(
+            format_iso8601_utc(1_700_000_000_000),
+            "2023-11-14T22:13:20Z"
+        );
+        assert_eq!(
+            make_title_snippet("\n  hello world  \nsecond"),
+            "hello world"
+        );
         let long = "a".repeat(80);
         let title = make_title_snippet(&long);
         assert_eq!(title.chars().count(), MAX_TITLE_CHARS + 1);

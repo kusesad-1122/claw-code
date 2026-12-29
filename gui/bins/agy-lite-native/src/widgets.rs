@@ -125,7 +125,10 @@ pub fn paint_ring(
 }
 
 #[must_use]
-#[expect(dead_code, reason = "claw-code uses API token billing rather than quota buckets")]
+#[expect(
+    dead_code,
+    reason = "claw-code uses API token billing rather than quota buckets"
+)]
 pub fn quota_ring_color(fraction: f64) -> Color32 {
     if fraction < 0.15 {
         Color32::from_rgb(0xEF, 0x44, 0x44)

@@ -132,41 +132,233 @@ pub struct FeatureFlagDef {
 /// Core feature flags extracted from `codex features list`.
 pub const FEATURE_FLAGS: &[FeatureFlagDef] = &[
     // 智能体
-    FeatureFlagDef { key: "multi_agent", category: "智能体", label: "multi_agent", desc: "启用多智能体协同调度能力", default_on: false },
-    FeatureFlagDef { key: "multi_agent_v2", category: "智能体", label: "multi_agent_v2", desc: "启用第二代多智能体编排协议", default_on: false },
-    FeatureFlagDef { key: "auto_review", category: "智能体", label: "auto_review", desc: "启用自动审批与风险审查策略", default_on: false },
-    FeatureFlagDef { key: "guardian_v2", category: "智能体", label: "guardian_v2", desc: "启用 Guardian v2 安全子智能体", default_on: false },
-    FeatureFlagDef { key: "guardian_v3", category: "智能体", label: "guardian_v3", desc: "启用 Guardian v3 安全策略引擎", default_on: false },
-    FeatureFlagDef { key: "goals", category: "智能体", label: "goals", desc: "启用长周期目标追踪与子目标拆解", default_on: false },
-    FeatureFlagDef { key: "memories", category: "智能体", label: "memories", desc: "允许跨会话记忆提取与召回", default_on: false },
-    FeatureFlagDef { key: "sleep_tool", category: "智能体", label: "sleep_tool", desc: "开放异步等待/休眠工具", default_on: false },
-    FeatureFlagDef { key: "current_time_reminder", category: "智能体", label: "current_time_reminder", desc: "在系统上下文注入当前时间戳提醒", default_on: true },
+    FeatureFlagDef {
+        key: "multi_agent",
+        category: "智能体",
+        label: "multi_agent",
+        desc: "启用多智能体协同调度能力",
+        default_on: false,
+    },
+    FeatureFlagDef {
+        key: "multi_agent_v2",
+        category: "智能体",
+        label: "multi_agent_v2",
+        desc: "启用第二代多智能体编排协议",
+        default_on: false,
+    },
+    FeatureFlagDef {
+        key: "auto_review",
+        category: "智能体",
+        label: "auto_review",
+        desc: "启用自动审批与风险审查策略",
+        default_on: false,
+    },
+    FeatureFlagDef {
+        key: "guardian_v2",
+        category: "智能体",
+        label: "guardian_v2",
+        desc: "启用 Guardian v2 安全子智能体",
+        default_on: false,
+    },
+    FeatureFlagDef {
+        key: "guardian_v3",
+        category: "智能体",
+        label: "guardian_v3",
+        desc: "启用 Guardian v3 安全策略引擎",
+        default_on: false,
+    },
+    FeatureFlagDef {
+        key: "goals",
+        category: "智能体",
+        label: "goals",
+        desc: "启用长周期目标追踪与子目标拆解",
+        default_on: false,
+    },
+    FeatureFlagDef {
+        key: "memories",
+        category: "智能体",
+        label: "memories",
+        desc: "允许跨会话记忆提取与召回",
+        default_on: false,
+    },
+    FeatureFlagDef {
+        key: "sleep_tool",
+        category: "智能体",
+        label: "sleep_tool",
+        desc: "开放异步等待/休眠工具",
+        default_on: false,
+    },
+    FeatureFlagDef {
+        key: "current_time_reminder",
+        category: "智能体",
+        label: "current_time_reminder",
+        desc: "在系统上下文注入当前时间戳提醒",
+        default_on: true,
+    },
     // 集成
-    FeatureFlagDef { key: "apps", category: "集成", label: "apps", desc: "启用本地与远端应用连接器", default_on: true },
-    FeatureFlagDef { key: "plugins", category: "集成", label: "plugins", desc: "启用插件加载与目录管理", default_on: true },
-    FeatureFlagDef { key: "plugin_sharing", category: "集成", label: "plugin_sharing", desc: "启用插件共享导出与签名校验", default_on: false },
-    FeatureFlagDef { key: "hooks", category: "集成", label: "hooks", desc: "启用 Pre/Post/Session 生命周期钩子", default_on: true },
-    FeatureFlagDef { key: "browser_use", category: "集成", label: "browser_use", desc: "启用浏览器自动化工具集", default_on: false },
-    FeatureFlagDef { key: "in_app_browser", category: "集成", label: "in_app_browser", desc: "启用内嵌浏览器面板", default_on: false },
-    FeatureFlagDef { key: "computer_use", category: "集成", label: "computer_use", desc: "启用 macOS Control 桌面自动化插件", default_on: true },
-    FeatureFlagDef { key: "in_app_voice", category: "集成", label: "in_app_voice", desc: "启用应用内语音通话界面", default_on: false },
-    FeatureFlagDef { key: "in_app_dictation", category: "集成", label: "in_app_dictation", desc: "启用应用内听写输入", default_on: false },
-    FeatureFlagDef { key: "web_search", category: "集成", label: "web_search", desc: "启用网页搜索工具接口", default_on: false },
-    FeatureFlagDef { key: "pets", category: "集成", label: "pets", desc: "启用迷你界面与桌面智能伙伴", default_on: true },
-    FeatureFlagDef { key: "code_mode", category: "集成", label: "code_mode", desc: "启用代码模式结构化工作流", default_on: true },
-    FeatureFlagDef { key: "code_mode_host", category: "集成", label: "code_mode_host", desc: "启用 Code Mode 宿主进程桥接", default_on: false },
+    FeatureFlagDef {
+        key: "apps",
+        category: "集成",
+        label: "apps",
+        desc: "启用本地与远端应用连接器",
+        default_on: true,
+    },
+    FeatureFlagDef {
+        key: "plugins",
+        category: "集成",
+        label: "plugins",
+        desc: "启用插件加载与目录管理",
+        default_on: true,
+    },
+    FeatureFlagDef {
+        key: "plugin_sharing",
+        category: "集成",
+        label: "plugin_sharing",
+        desc: "启用插件共享导出与签名校验",
+        default_on: false,
+    },
+    FeatureFlagDef {
+        key: "hooks",
+        category: "集成",
+        label: "hooks",
+        desc: "启用 Pre/Post/Session 生命周期钩子",
+        default_on: true,
+    },
+    FeatureFlagDef {
+        key: "browser_use",
+        category: "集成",
+        label: "browser_use",
+        desc: "启用浏览器自动化工具集",
+        default_on: false,
+    },
+    FeatureFlagDef {
+        key: "in_app_browser",
+        category: "集成",
+        label: "in_app_browser",
+        desc: "启用内嵌浏览器面板",
+        default_on: false,
+    },
+    FeatureFlagDef {
+        key: "computer_use",
+        category: "集成",
+        label: "computer_use",
+        desc: "启用 macOS Control 桌面自动化插件",
+        default_on: true,
+    },
+    FeatureFlagDef {
+        key: "in_app_voice",
+        category: "集成",
+        label: "in_app_voice",
+        desc: "启用应用内语音通话界面",
+        default_on: false,
+    },
+    FeatureFlagDef {
+        key: "in_app_dictation",
+        category: "集成",
+        label: "in_app_dictation",
+        desc: "启用应用内听写输入",
+        default_on: false,
+    },
+    FeatureFlagDef {
+        key: "web_search",
+        category: "集成",
+        label: "web_search",
+        desc: "启用网页搜索工具接口",
+        default_on: false,
+    },
+    FeatureFlagDef {
+        key: "pets",
+        category: "集成",
+        label: "pets",
+        desc: "启用迷你界面与桌面智能伙伴",
+        default_on: true,
+    },
+    FeatureFlagDef {
+        key: "code_mode",
+        category: "集成",
+        label: "code_mode",
+        desc: "启用代码模式结构化工作流",
+        default_on: true,
+    },
+    FeatureFlagDef {
+        key: "code_mode_host",
+        category: "集成",
+        label: "code_mode_host",
+        desc: "启用 Code Mode 宿主进程桥接",
+        default_on: false,
+    },
     // 性能与网络
-    FeatureFlagDef { key: "fast_mode", category: "性能", label: "fast_mode", desc: "允许切换到快速响应服务档位", default_on: false },
-    FeatureFlagDef { key: "ultrafast_mode", category: "性能", label: "ultrafast_mode", desc: "允许切换到超快响应服务档位", default_on: false },
-    FeatureFlagDef { key: "async_compaction", category: "性能", label: "async_compaction", desc: "后台异步压缩长对话上下文", default_on: true },
-    FeatureFlagDef { key: "token_budget", category: "性能", label: "token_budget", desc: "启用单轮与会话 Token 预算控制", default_on: false },
-    FeatureFlagDef { key: "rollout_budget", category: "性能", label: "rollout_budget", desc: "启用执行步数与工具调用预算限制", default_on: false },
-    FeatureFlagDef { key: "network_proxy", category: "性能", label: "network_proxy", desc: "通过受控本地网络代理转发请求", default_on: false },
-    FeatureFlagDef { key: "respect_system_proxy", category: "性能", label: "respect_system_proxy", desc: "遵循 macOS 系统 HTTP/HTTPS/SOCKS 代理", default_on: true },
+    FeatureFlagDef {
+        key: "fast_mode",
+        category: "性能",
+        label: "fast_mode",
+        desc: "允许切换到快速响应服务档位",
+        default_on: false,
+    },
+    FeatureFlagDef {
+        key: "ultrafast_mode",
+        category: "性能",
+        label: "ultrafast_mode",
+        desc: "允许切换到超快响应服务档位",
+        default_on: false,
+    },
+    FeatureFlagDef {
+        key: "async_compaction",
+        category: "性能",
+        label: "async_compaction",
+        desc: "后台异步压缩长对话上下文",
+        default_on: true,
+    },
+    FeatureFlagDef {
+        key: "token_budget",
+        category: "性能",
+        label: "token_budget",
+        desc: "启用单轮与会话 Token 预算控制",
+        default_on: false,
+    },
+    FeatureFlagDef {
+        key: "rollout_budget",
+        category: "性能",
+        label: "rollout_budget",
+        desc: "启用执行步数与工具调用预算限制",
+        default_on: false,
+    },
+    FeatureFlagDef {
+        key: "network_proxy",
+        category: "性能",
+        label: "network_proxy",
+        desc: "通过受控本地网络代理转发请求",
+        default_on: false,
+    },
+    FeatureFlagDef {
+        key: "respect_system_proxy",
+        category: "性能",
+        label: "respect_system_proxy",
+        desc: "遵循 macOS 系统 HTTP/HTTPS/SOCKS 代理",
+        default_on: true,
+    },
     // 遥测与调试
-    FeatureFlagDef { key: "rollout_trace", category: "遥测", label: "rollout_trace", desc: "记录工具调用与会话回放追踪日志", default_on: false },
-    FeatureFlagDef { key: "otel", category: "遥测", label: "otel", desc: "启用 OpenTelemetry 指标与链路导出", default_on: false },
-    FeatureFlagDef { key: "statsig_gates", category: "遥测", label: "statsig_gates", desc: "启用特性灰度门控接口（默认本地关闭）", default_on: false },
+    FeatureFlagDef {
+        key: "rollout_trace",
+        category: "遥测",
+        label: "rollout_trace",
+        desc: "记录工具调用与会话回放追踪日志",
+        default_on: false,
+    },
+    FeatureFlagDef {
+        key: "otel",
+        category: "遥测",
+        label: "otel",
+        desc: "启用 OpenTelemetry 指标与链路导出",
+        default_on: false,
+    },
+    FeatureFlagDef {
+        key: "statsig_gates",
+        category: "遥测",
+        label: "statsig_gates",
+        desc: "启用特性灰度门控接口（默认本地关闭）",
+        default_on: false,
+    },
 ];
 
 pub const FEATURE_CATEGORIES: &[&str] = &["全部", "已开启", "智能体", "集成", "性能", "遥测"];
@@ -688,31 +880,78 @@ pub fn render_config_toml(
     let mut s = String::new();
     s.push_str("# Claw Code 等效 config.toml（由当前 GUI 配置实时生成）\n");
     s.push_str(&format!("approval_policy = \"{approval_policy}\"\n"));
-    s.push_str(&format!("approvals_reviewer = \"{}\"\n", ext.approvals_reviewer));
+    s.push_str(&format!(
+        "approvals_reviewer = \"{}\"\n",
+        ext.approvals_reviewer
+    ));
     s.push_str(&format!("sandbox_mode = \"{}\"\n", ext.sandbox_mode));
-    s.push_str(&format!("default_permissions = \"{}\"\n", ext.default_permissions));
+    s.push_str(&format!(
+        "default_permissions = \"{}\"\n",
+        ext.default_permissions
+    ));
     s.push_str(&format!("web_search = \"{web_search}\"\n"));
     if !ext.review_model.trim().is_empty() {
         s.push_str(&format!("review_model = \"{}\"\n", ext.review_model.trim()));
     }
-    s.push_str(&format!("model_context_window = {}\n", ext.model_context_window));
-    s.push_str(&format!("model_auto_compact_token_limit = {}\n", ext.auto_compact_limit));
-    s.push_str(&format!("model_auto_compact_token_limit_scope = \"{}\"\n", ext.auto_compact_scope));
-    s.push_str(&format!("model_post_turn_compact_threshold_percent = {}\n", ext.post_turn_compact_pct));
-    s.push_str(&format!("plan_mode_reasoning_effort = \"{}\"\n", ext.plan_mode_reasoning_effort));
-    s.push_str(&format!("model_reasoning_summary = \"{reasoning_summary}\"\n"));
+    s.push_str(&format!(
+        "model_context_window = {}\n",
+        ext.model_context_window
+    ));
+    s.push_str(&format!(
+        "model_auto_compact_token_limit = {}\n",
+        ext.auto_compact_limit
+    ));
+    s.push_str(&format!(
+        "model_auto_compact_token_limit_scope = \"{}\"\n",
+        ext.auto_compact_scope
+    ));
+    s.push_str(&format!(
+        "model_post_turn_compact_threshold_percent = {}\n",
+        ext.post_turn_compact_pct
+    ));
+    s.push_str(&format!(
+        "plan_mode_reasoning_effort = \"{}\"\n",
+        ext.plan_mode_reasoning_effort
+    ));
+    s.push_str(&format!(
+        "model_reasoning_summary = \"{reasoning_summary}\"\n"
+    ));
     s.push_str(&format!("model_verbosity = \"{verbosity}\"\n"));
     s.push_str(&format!("service_tier = \"{}\"\n", ext.service_tier));
     s.push_str(&format!("personality = \"{}\"\n", ext.personality));
-    s.push_str(&format!("hide_agent_reasoning = {}\n", ext.hide_agent_reasoning));
-    s.push_str(&format!("show_raw_agent_reasoning = {}\n", ext.show_raw_agent_reasoning));
-    s.push_str(&format!("project_doc_max_bytes = {}\n", ext.project_doc_max_bytes));
-    s.push_str(&format!("tool_output_token_limit = {}\n", ext.tool_output_token_limit));
-    s.push_str(&format!("background_terminal_max_timeout = {}\n", ext.background_terminal_max_timeout));
-    s.push_str(&format!("thread_unload_delay_secs = {}\n", ext.thread_unload_delay_secs));
+    s.push_str(&format!(
+        "hide_agent_reasoning = {}\n",
+        ext.hide_agent_reasoning
+    ));
+    s.push_str(&format!(
+        "show_raw_agent_reasoning = {}\n",
+        ext.show_raw_agent_reasoning
+    ));
+    s.push_str(&format!(
+        "project_doc_max_bytes = {}\n",
+        ext.project_doc_max_bytes
+    ));
+    s.push_str(&format!(
+        "tool_output_token_limit = {}\n",
+        ext.tool_output_token_limit
+    ));
+    s.push_str(&format!(
+        "background_terminal_max_timeout = {}\n",
+        ext.background_terminal_max_timeout
+    ));
+    s.push_str(&format!(
+        "thread_unload_delay_secs = {}\n",
+        ext.thread_unload_delay_secs
+    ));
     s.push_str(&format!("allow_login_shell = {}\n", ext.allow_login_shell));
-    s.push_str(&format!("check_for_update_on_startup = {}\n", ext.check_update_on_startup));
-    s.push_str(&format!("suppress_unstable_features_warning = {}\n", ext.suppress_unstable_warning));
+    s.push_str(&format!(
+        "check_for_update_on_startup = {}\n",
+        ext.check_update_on_startup
+    ));
+    s.push_str(&format!(
+        "suppress_unstable_features_warning = {}\n",
+        ext.suppress_unstable_warning
+    ));
     s.push_str(&format!("ghost_snapshot = {}\n", ext.ghost_snapshot));
     s.push_str(&format!("file_opener = \"{}\"\n", ext.file_opener));
     if !ext.log_dir.trim().is_empty() {
@@ -720,7 +959,11 @@ pub fn render_config_toml(
     }
     s.push_str("\n[sandbox_workspace_write]\n");
     s.push_str(&format!("network_access = {}\n", ext.allow_network_access));
-    let roots_toml: Vec<String> = ext.writable_roots.iter().map(|r| format!("\"{r}\"")).collect();
+    let roots_toml: Vec<String> = ext
+        .writable_roots
+        .iter()
+        .map(|r| format!("\"{r}\""))
+        .collect();
     s.push_str(&format!("writable_roots = [{}]\n", roots_toml.join(", ")));
 
     s.push_str("\n[shell_environment_policy]\n");
@@ -769,20 +1012,35 @@ pub struct DiagnosticsInput<'a> {
 
 pub fn export_diagnostics_bundle(input: &DiagnosticsInput<'_>) -> Result<PathBuf, String> {
     let mut obj = serde_json::Map::new();
-    obj.insert("server_version".to_owned(), Value::String(input.server_version.to_owned()));
+    obj.insert(
+        "server_version".to_owned(),
+        Value::String(input.server_version.to_owned()),
+    );
     obj.insert("cwd".to_owned(), Value::String(input.cwd.to_owned()));
     obj.insert("rss_mb".to_owned(), serde_json::json!(input.rss_mb));
     obj.insert("plugins_count".to_owned(), Value::from(input.plugins_count));
     obj.insert("skills_count".to_owned(), Value::from(input.skills_count));
     obj.insert("hooks_count".to_owned(), Value::from(input.hooks_count));
-    obj.insert("mcp_servers_count".to_owned(), Value::from(input.mcps_count));
+    obj.insert(
+        "mcp_servers_count".to_owned(),
+        Value::from(input.mcps_count),
+    );
     obj.insert(
         "features_enabled_count".to_owned(),
         Value::from(input.ext.features.values().filter(|v| **v).count()),
     );
-    obj.insert("analytics_enabled".to_owned(), Value::Bool(input.ext.analytics_enabled));
-    obj.insert("otel_exporter".to_owned(), Value::String(input.ext.otel_exporter.clone()));
-    obj.insert("sandbox_mode".to_owned(), Value::String(input.ext.sandbox_mode.clone()));
+    obj.insert(
+        "analytics_enabled".to_owned(),
+        Value::Bool(input.ext.analytics_enabled),
+    );
+    obj.insert(
+        "otel_exporter".to_owned(),
+        Value::String(input.ext.otel_exporter.clone()),
+    );
+    obj.insert(
+        "sandbox_mode".to_owned(),
+        Value::String(input.ext.sandbox_mode.clone()),
+    );
     let out = home_dir().join("Downloads/claw-diagnostics.json");
     save_json_object(&out, &obj)?;
     Ok(out)

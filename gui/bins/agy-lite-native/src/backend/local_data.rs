@@ -1,9 +1,9 @@
 //! Local Antigravity data readers, prefs/quota persistence, plugin/skill scanners,
 //! git diff workbench, file tree preview, bounded terminal runner, and RSS memory probe.
 
-use std::collections::{BTreeMap, BTreeSet};
 #[cfg(test)]
 use std::collections::VecDeque;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -505,7 +505,13 @@ pub fn load_claw_skills_and_assets(claw_bin: &Path, cwd: &Path) -> Vec<ConfigAss
     let mut cmd_ok = false;
     if let Ok(out) = run_cli_with_timeout(
         claw_bin,
-        &["--cwd", &cwd.to_string_lossy(), "skills", "--output-format", "json"],
+        &[
+            "--cwd",
+            &cwd.to_string_lossy(),
+            "skills",
+            "--output-format",
+            "json",
+        ],
         Duration::from_secs(12),
     ) && out.success
         && let Ok(root) = serde_json::from_slice::<Value>(out.stdout.as_bytes())
@@ -570,7 +576,10 @@ pub fn load_claw_skills_and_assets(claw_bin: &Path, cwd: &Path) -> Vec<ConfigAss
                 });
             }
         }
-        for (base, source) in [(home_dir().join(".claw"), "全局"), (cwd.join(".claw"), "当前项目")] {
+        for (base, source) in [
+            (home_dir().join(".claw"), "全局"),
+            (cwd.join(".claw"), "当前项目"),
+        ] {
             let settings = base.join("settings.json");
             if settings.is_file() {
                 let raw = fs::read_to_string(&settings).unwrap_or_default();
@@ -1361,10 +1370,7 @@ pub fn transcript_watch_stamp(_store: DataStore, _session_id: &str) -> (u64, Opt
 
 #[cfg_attr(
     not(test),
-    expect(
-        dead_code,
-        reason = "constructed in unit tests and mapped in state.rs"
-    )
+    expect(dead_code, reason = "constructed in unit tests and mapped in state.rs")
 )]
 #[derive(Debug, Clone)]
 pub enum LiveTranscriptEntry {

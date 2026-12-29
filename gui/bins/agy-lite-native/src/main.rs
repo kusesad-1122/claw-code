@@ -135,12 +135,8 @@ fn run() -> Result<(), String> {
         options,
         Box::new(move |cc| {
             theme::configure_fonts(&cc.egui_ctx);
-            let mut app = AgyNativeApp::new(
-                &cc.egui_ctx,
-                cc.embedded_views().clone(),
-                hub,
-                no_backend,
-            );
+            let mut app =
+                AgyNativeApp::new(&cc.egui_ctx, cc.embedded_views().clone(), hub, no_backend);
             if let Some(tab) = initial_settings_tab {
                 app.open_settings_tab(tab);
             }

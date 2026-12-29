@@ -61,5 +61,3 @@ pub fn summarize_hook_label(content: &str) -> (String, String) {
     }
     ("来自 System 的消息".to_owned(), line)
 }
-
-
