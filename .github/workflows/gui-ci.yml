@@ -14,6 +14,16 @@ on:
       - .github/workflows/gui-ci.yml
       - gui/**
   workflow_dispatch:
+    inputs:
+      macos_runner:
+        description: Runner for the macOS native compile check
+        required: false
+        default: macos-latest
+        type: choice
+        options:
+          - macos-latest
+          - macos-15
+          - macos-15-intel
 
 concurrency:
   group: gui-ci-${{ github.event.pull_request.number || github.ref }}
@@ -27,9 +37,49 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  gui-linux:
+    name: GUI fmt, clippy and tests (ubuntu-latest, Rust 1.95)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - name: Install headless GUI build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libasound2-dev \
+            libwayland-dev \
+            libxkbcommon-dev \
+            libx11-dev \
+            libxrandr-dev \
+            libxi-dev \
+            libxcursor-dev \
+            libxinerama-dev \
+            pkg-config
+
+      - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249
+        with:
+          toolchain: "1.95.0"
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          workspaces: gui -> target
+
+      - name: Check formatting
+        run: cargo fmt --all --check
+
+      - name: Run workspace clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Run workspace tests
+        run: cargo test --workspace --locked
+
   gui-macos:
-    name: GUI fmt, clippy and tests (macos-15, Rust 1.95)
-    runs-on: macos-15
+    name: GUI native compile check (${{ inputs.macos_runner || 'macos-latest' }}, Rust 1.95)
+    runs-on: ${{ inputs.macos_runner || 'macos-latest' }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
