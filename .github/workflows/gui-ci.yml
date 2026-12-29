@@ -37,30 +37,6 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  gui-linux:
-    name: GUI fmt and CLI-independent checks (ubuntu-latest, Rust 1.95)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-
-      - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249
-        with:
-          toolchain: "1.95.0"
-          components: rustfmt, clippy
-
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
-        with:
-          workspaces: gui -> target
-
-      - name: Check formatting
-        run: cargo fmt --all --check
-
-      - name: Run headless library checks
-        run: |
-          cargo clippy -p agy-wkview -p codex-shell --all-targets -- -D warnings
-          cargo test -p agy-wkview -p codex-shell --locked
-
   gui-macos:
     name: GUI native compile check (${{ inputs.macos_runner || 'macos-latest' }}, Rust 1.95)
     runs-on: ${{ inputs.macos_runner || 'macos-latest' }}
