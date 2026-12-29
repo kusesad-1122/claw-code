@@ -9,6 +9,7 @@ publish.workspace = true
 sha2 = "0.10"
 getrandom = "0.2"
 glob = "0.3"
+# Reserved for M1 plugin lifecycle integration; no direct `plugins::` references yet.
 plugins = { path = "../plugins" }
 regex = "1"
 serde = { version = "1", features = ["derive"] }

@@ -3128,11 +3128,9 @@ fn find_stream_safe_boundary_from_with_fences(
                     deferred_boundary = Some(line_end);
                 }
             }
-            if was_after_reference_definition {
-                if reference_definition_term_indent.is_some() {
-                    paragraph_term_indent = reference_definition_term_indent;
-                    reference_definition_term_indent = None;
-                }
+            if was_after_reference_definition && reference_definition_term_indent.is_some() {
+                paragraph_term_indent = reference_definition_term_indent;
+                reference_definition_term_indent = None;
             }
             last_line_blank = true;
             at_block_start = true;
