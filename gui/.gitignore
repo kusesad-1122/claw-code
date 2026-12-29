@@ -1,0 +1,4 @@
+/target/
+/dist/
+/codex-frontend-shell/
+.DS_Store

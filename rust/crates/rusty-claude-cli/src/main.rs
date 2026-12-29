@@ -14,6 +14,7 @@
     clippy::unnecessary_wraps,
     clippy::unused_self
 )]
+mod acp_server;
 mod init;
 mod input;
 mod interrupt;
@@ -1126,6 +1127,13 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             print_acp_status(output_format)?;
             std::process::exit(2);
         }
+        CliAction::AcpServe {
+            model,
+            permission_mode,
+            sandbox,
+        } => {
+            acp_server::run_stdio_server(model, permission_mode, sandbox)?;
+        }
         CliAction::SessionList { output_format } => run_session_list(output_format)?,
         CliAction::State { output_format } => run_worker_state(output_format)?,
         CliAction::Init { output_format } => run_init(output_format)?,
@@ -1272,6 +1280,11 @@ enum CliAction {
     },
     Acp {
         output_format: CliOutputFormat,
+    },
+    AcpServe {
+        model: String,
+        permission_mode: PermissionMode,
+        sandbox: bool,
     },
     State {
         output_format: CliOutputFormat,
@@ -2179,7 +2192,7 @@ fn parse_args(args: &[String]) -> Result<CliAction, String> {
             }
         }
         "system-prompt" => parse_system_prompt_args(&rest[1..], model, output_format),
-        "acp" => parse_acp_args(&rest[1..], output_format),
+        "acp" => parse_acp_args(&rest[1..], output_format, model, permission_mode_override),
         "login" | "logout" => Err(removed_auth_surface_error(rest[0].as_str())),
         "init" => {
             // #771: extra positional args to `init` were silently ignored — now rejected
@@ -2581,14 +2594,52 @@ fn unexpected_diff_args_error(extra: &[String]) -> String {
     )
 }
 
-fn parse_acp_args(args: &[String], output_format: CliOutputFormat) -> Result<CliAction, String> {
-    match args {
-        [] => Ok(CliAction::Acp { output_format }),
-        [subcommand] if subcommand == "serve" => Ok(CliAction::Acp { output_format }),
-        _ => Err(String::from(
-            "unsupported_acp_invocation: unsupported ACP invocation. Use `claw acp` or `claw acp serve`.\nACP/Zed editor integration is not implemented yet; `claw acp serve` reports status only.",
-        )),
+fn parse_acp_args(
+    args: &[String],
+    output_format: CliOutputFormat,
+    model: String,
+    permission_mode_override: Option<PermissionMode>,
+) -> Result<CliAction, String> {
+    if args.is_empty() || (args.len() == 1 && args[0] == "serve") {
+        return Ok(CliAction::Acp { output_format });
     }
+    let mut stdio = false;
+    let mut sandbox = false;
+    let mut idx = 0;
+    while idx < args.len() {
+        match args[idx].as_str() {
+            "serve" if idx == 0 => idx += 1,
+            "--stdio" => {
+                stdio = true;
+                idx += 1;
+            }
+            "--sandbox" => {
+                sandbox = true;
+                idx += 1;
+            }
+            "--app-data-dir" | "--agent" => {
+                if idx + 1 >= args.len() {
+                    return Err(format!("missing value for {}", args[idx]));
+                }
+                idx += 2;
+            }
+            _ => {
+                return Err(String::from(
+                    "unsupported_acp_invocation: unsupported ACP invocation. Use `claw acp`, `claw acp serve`, or `claw acp --stdio`.\nACP/Zed editor integration is not implemented yet; `claw acp serve` reports status only.",
+                ));
+            }
+        }
+    }
+    if stdio {
+        return Ok(CliAction::AcpServe {
+            model,
+            permission_mode: permission_mode_override.unwrap_or(PermissionMode::Default),
+            sandbox,
+        });
+    }
+    Err(String::from(
+        "unsupported_acp_invocation: unsupported ACP invocation. Use `claw acp`, `claw acp serve`, or `claw acp --stdio`.\nACP/Zed editor integration is not implemented yet; `claw acp serve` reports status only.",
+    ))
 }
 
 fn try_resolve_bare_skill_prompt(cwd: &Path, trimmed: &str) -> Option<String> {
@@ -13251,6 +13302,7 @@ struct AnthropicRuntimeClient {
     progress_reporter: Option<InternalPromptProgressReporter>,
     reasoning_effort: Option<String>,
     turn_interrupt_signal: Option<runtime::TurnInterruptSignal>,
+    stream_callback: Option<Arc<dyn Fn(acp_server::StreamDelta) + Send + Sync>>,
 }
 
 impl AnthropicRuntimeClient {
@@ -13341,6 +13393,7 @@ impl AnthropicRuntimeClient {
             progress_reporter,
             reasoning_effort: None,
             turn_interrupt_signal: None,
+            stream_callback: None,
         })
     }
 
@@ -13350,6 +13403,13 @@ impl AnthropicRuntimeClient {
 
     fn set_turn_interrupt_signal(&mut self, signal: runtime::TurnInterruptSignal) {
         self.turn_interrupt_signal = Some(signal);
+    }
+
+    fn set_stream_callback(
+        &mut self,
+        callback: Arc<dyn Fn(acp_server::StreamDelta) + Send + Sync>,
+    ) {
+        self.stream_callback = Some(callback);
     }
 }
 
@@ -13536,6 +13596,9 @@ impl AnthropicRuntimeClient {
                 ApiStreamEvent::ContentBlockDelta(delta) => match delta.delta {
                     ContentBlockDelta::TextDelta { text } => {
                         if !text.is_empty() {
+                            if let Some(cb) = &self.stream_callback {
+                                cb(acp_server::StreamDelta::Text(text.clone()));
+                            }
                             if let Some(progress_reporter) = &self.progress_reporter {
                                 progress_reporter.mark_text_phase(&text);
                             }
@@ -13553,6 +13616,11 @@ impl AnthropicRuntimeClient {
                         }
                     }
                     ContentBlockDelta::ThinkingDelta { thinking } => {
+                        if !thinking.is_empty() {
+                            if let Some(cb) = &self.stream_callback {
+                                cb(acp_server::StreamDelta::Thinking(thinking.clone()));
+                            }
+                        }
                         if !block_has_thinking_summary {
                             render_thinking_block_summary(out, None, false)?;
                             block_has_thinking_summary = true;
